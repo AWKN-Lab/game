@@ -367,7 +367,8 @@ function serveStatic(url, response) {
   let pathname = decodeURIComponent(url.pathname);
   if (pathname === '/') pathname = '/index.html';
   if (pathname === '/mvp' || pathname === '/ai') pathname = '/ai-mvp.html';
-  if (/^\/(?:\.git|server\/data|\.env)/.test(pathname)) return sendError(response, 404, 'NOT_FOUND', '资源不存在');
+  // Restrict backend internals, deployment scripts and dotfiles from public static serving.
+  if (pathname.split('/').some((part) => part.startsWith('.')) || /^\/(?:server|deploy|scripts|tests)(?:\/|$)/.test(pathname)) return sendError(response, 404, 'NOT_FOUND', '资源不存在');
   const target = path.resolve(ROOT_DIR, '.' + pathname);
   if (!target.startsWith(ROOT_DIR + path.sep)) return sendError(response, 403, 'FORBIDDEN', '非法路径');
   let file = target;

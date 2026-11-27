@@ -148,8 +148,8 @@
         }
       },
       NPC_FATE_CONFIG: {
-        anna:   { name: '安娜', title: '面包店学徒', avatar: '👩‍🍳', stateLabels: { unknown: '未知', alive: '生还', injured: '受伤', awakened: '觉醒', worried: '担忧' } },
-        pierre: { name: '皮埃尔', title: '巴黎青年', avatar: '⚔️', stateLabels: { unknown: '未知', awakened: '觉醒', radical: '激进', dead: '阵亡', survived: '生还' } },
+        anna:   { name: '安娜', title: '面包店学徒', avatar: '👩‍🍳', stateLabels: { unknown: '未知', alive: '生还', injured: '受伤', awakened: '觉醒', worried: '担忧', helped: '当面援助', heard: '为她发声', hesitant: '谨慎旁观', seeking_aid: '寻求援助'} },
+        pierre: { name: '皮埃尔', title: '巴黎青年', avatar: '⚔️', stateLabels: { unknown: '未知', awakened: '觉醒', radical: '激进', dead: '阵亡', survived: '生还' , rushed: '并肩冲锋', helped_civilians: '优先救援', contacted_representatives: '争取支援', stayed_back: '退后观察'} },
         jacques: { name: '雅克', title: '国民自卫军', avatar: '🛡️', stateLabels: { unknown: '未知', doubt: '怀疑', order: '回归秩序', disappointed: '失望' } },
         alice:  { name: '艾莉丝', title: '王宫侍女', avatar: '👑', stateLabels: { unknown: '未知', shaken: '动摇', exiled: '流亡', survived: '海外生存' } }
       },
@@ -184,7 +184,7 @@
         },
         {
           q: "《人权宣言》和社会主义核心价值观都强调'自由、平等'，这说明了什么？（20分）",
-          template: "①说明了自由平等是人类共同的追求，不分国界和历史时期。（4分）\n②《人权宣言》首次以法律形式宣告了人权、法治、自由、平等原则。（4分）\n③社会主义核心价值观社会层面也包含'自由、平等、公正、法治'。（4分）\n④法治是自由的保障，法律面前人人平等是法治的基本原则。（4分）\n⑤结合材料：从法国大革命到今天，人类对公平正义的追求从未停止，法治是实现这些价值的必由之路。（4分）",
+          template: "①说明了自由平等是人类共同的追求，不分国界和历史时期。（4分）\n②1789年，法国制宪议会通过《人权宣言》，宣告了人权、法治、自由、分权、平等和保护私有财产等原则。（4分）\n③社会主义核心价值观社会层面也包含'自由、平等、公正、法治'。（4分）\n④法治是自由的保障，法律面前人人平等是法治的基本原则。（4分）\n⑤结合材料：从法国大革命到今天，人类对公平正义的追求从未停止，法治是实现这些价值的必由之路。（4分）",
           related: ["k_declaration", "k_freedom_law", "k_napoleon_code"],
           values: ["freedom", "equality", "rule"],
           scoringGuide: "共同追求4分+人权宣言4分+核心价值观4分+法治原则4分+材料分析4分=20分。注意联系中法两国对自由平等的追求。"
@@ -275,10 +275,10 @@
         urgentText: "卫兵已经举起长杖，安娜被推倒在地。你只有几秒决定——",
         timeoutText: "你犹豫了太久。等你想好时，卫兵已经把安娜拖走了。你什么都没做。",
         choices: [
-          { text: "冲上去扶起安娜，用身体挡住卫兵", effects: { justice: 10, equality: 5 } },
-          { text: "高声指责卫兵滥权，吸引人群注意", effects: { freedom: 10 } },
-          { text: "先退开观察，避免冲突扩大", effects: { rule: 5 } },
-          { text: "迅速去找第三等级代表求助", effects: { rule: 10 } }
+          { text: "冲上去扶起安娜，用身体挡住卫兵", effects: { justice: 10, equality: 5 }, npcOutcome: { id: "anna", state: "helped", text: "你扶起安娜并挡在卫兵面前，她记住了你的援手；这次互动不改变大革命的真实进程。" } },
+          { text: "高声指责卫兵滥权，吸引人群注意", effects: { freedom: 10 }, npcOutcome: { id: "anna", state: "heard", text: "你当众质疑卫兵滥权，安娜听见有人为她发声，其他人是否援助仍未知。" } },
+          { text: "先退开观察，避免冲突扩大", effects: { rule: 5 }, npcOutcome: { id: "anna", state: "hesitant", text: "你选择观察，没有直接介入，安娜独自面对威胁；谨慎的代价被记录下来。" } },
+          { text: "迅速去找第三等级代表求助", effects: { rule: 10 }, npcOutcome: { id: "anna", state: "seeking_aid", text: "你寻找第三等级代表请求干预，安娜期待援助，但改变不会立即发生。" } }
         ]
       },
       { type: "npc_fate_event", npcId: "anna", newState: "grateful", eventText: "安娜看着你的眼神变了——从恐惧到信任。她记住了你的帮助。" },
@@ -310,10 +310,10 @@
         urgentText: "炮声响了！皮埃尔在喊你，街上的人群已经失控！",
         timeoutText: "你被人群推搡着后退，等回过神来，巴士底狱的大门已经被撞开了。",
         choices: [
-          { text: "跟皮埃尔一起冲向军械库", effects: { freedom: 15 } },
-          { text: "先去救倒地的平民", effects: { justice: 15 } },
-          { text: "去传讯，让第三等级代表赶来稳定局面", effects: { rule: 10 } },
-          { text: "后撤到街角观察局势", effects: {} }
+          { text: "跟皮埃尔一起冲向军械库", effects: { freedom: 15 }, npcOutcome: { id: "pierre", state: "rushed", text: "你选择与皮埃尔奔向军械库。他感受到你的并肩行动，也意识到冲锋可能让更多人受伤。" } },
+          { text: "先去救倒地的平民", effects: { justice: 15 }, npcOutcome: { id: "pierre", state: "helped_civilians", text: "你先救助倒地平民。皮埃尔看见你把保护生命放在最前面，战斗仍在继续。" } },
+          { text: "去传讯，让第三等级代表赶来稳定局面", effects: { rule: 10 }, npcOutcome: { id: "pierre", state: "contacted_representatives", text: "你去联系代表争取秩序与支援。皮埃尔理解稳定局势的必要性，但不能预知援助何时到达。" } },
+          { text: "后撤到街角观察局势", effects: {}, npcOutcome: { id: "pierre", state: "stayed_back", text: "你暂时撤到街角观察，皮埃尔独自面对危险。谨慎与未能及时援助的取舍被留在回响中。" } }
         ]
       },
       { type: "npc_fate_event", npcId: "pierre", newState: "brave", eventText: "皮埃尔握紧了拳头。你的选择让他相信，革命需要每一个人的勇气。" },
@@ -425,7 +425,7 @@
       { type: "npc_fate_event", npcId: "alice", newState: "shaken", eventText: "艾莉丝在王宫走廊里偷偷读完了《人权宣言》。她不反对平等，但害怕旧制度崩塌后，自己会失去一切。" },
       { type: 'star_choice', id: 'fr_star_003', title: '自由平等如何写入制度？', scene: '1789年8月，国民议会',
         knowledgeIds: ['fr_declaration'],
-        Text: '《人权宣言》宣布"人人生而自由，在权利上一律平等"。这是人类历史上第一次以法律形式确认天赋人权。但"自由"和"平等"在实践中常常互相冲突——绝对自由可能导致不平等，绝对平等可能限制自由。',
+        Text: '《人权宣言》宣布"人人生而自由，在权利上一律平等"。1789年8月，制宪议会通过《人权宣言》，宣告了人权、法治、自由、分权、平等和保护私有财产等基本原则。但"自由"和"平等"在实践中常常互相冲突——绝对自由可能导致不平等，绝对平等可能限制自由。',
         Text2: '权利宣言是伟大的，但权利需要制度保障才能落地。没有法治框架的自由只是口号，没有责任约束的平等可能变成暴政。',
         prompt: '在制定具体法律时，你会优先保障什么？',
         choices: [
@@ -624,7 +624,7 @@
 
 <!-- Game Engine -->
 <script src="assets/js/game-hooks.js?v=20260804"></script>
-<script src="engine.js?v=20260526e">
+<script src="engine.js?v=20261026endingfix"></script>
 <script src="fireworks.js"></script>
 <script src="card-battle/card-battle.js"></script>
 <script src="card-battle/card-battle-ui.js"></script>

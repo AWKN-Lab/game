@@ -133,11 +133,11 @@
       NPC_FATE_CONFIG: {
         citizen: {
           name: "亚当", title: "波士顿市民", avatar: "👨‍🌾",
-          stateLabels: { unknown: "未知", angry: "愤怒", enlisted: "参军", wounded: "负伤", free: "获得自由" }
+          stateLabels: { unknown: "未知", angry: "愤怒", enlisted: "参军", wounded: "负伤", free: "获得自由" , joined_action: "参与抗议", recording: "留下记录", legal_appeal: "呼吁合法抗议", observing: "保持距离"}
         },
         militiaman: {
           name: "民兵队长米勒", title: "民兵队长", avatar: "🔫",
-          stateLabels: { unknown: "未知", brave: "英勇", fallen: "阵亡", veteran: "老兵" }
+          stateLabels: { unknown: "未知", brave: "英勇", fallen: "阵亡", veteran: "老兵" , rescued_ally: "冒险救援", joined_battle: "加入战斗", called_help: "呼喊救援", protected_self: "自我保护"}
         }
       },
       ESSAY_QUESTIONS: [
@@ -434,10 +434,10 @@
     urgentText: "夜幕降临，三艘运茶船停在港口。有人已经开始往船上爬了——",
     timeoutText: "你犹豫了太久。等你到达港口时，茶叶已经被倒进了海里。你错过了一个历史性的时刻。",
     choices: [
-      { text: "加入他们，把茶叶倒进海里！", effects: { freedom: 15, equality: 5 } },
-      { text: "记录这一刻，让后人知道为什么人民会选择反抗", effects: { justice: 10 } },
-      { text: "劝他们用合法途径抗议，不要暴力", effects: { rule: 10 } },
-      { text: "远远看着，不参与", effects: {} }
+      { text: "加入他们，把茶叶倒进海里！", effects: { freedom: 15, equality: 5 }, npcOutcome: { id: "citizen", state: "joined_action", text: "你加入港口抗议，亚当看到你愿意承担直接行动的风险；此处属于历史情境演绎。" } },
+      { text: "记录这一刻，让后人知道为什么人民会选择反抗", effects: { justice: 10 }, npcOutcome: { id: "citizen", state: "recording", text: "你选择记录冲突的原因与经过，亚当希望后人能够理解抗议者的处境。" } },
+      { text: "劝他们用合法途径抗议，不要暴力", effects: { rule: 10 }, npcOutcome: { id: "citizen", state: "legal_appeal", text: "你主张继续寻找合法表达途径，亚当听到了不同意见；倾茶事件仍按史实发生。" } },
+      { text: "远远看着，不参与", effects: {}, npcOutcome: { id: "citizen", state: "observing", text: "你没有参与港口行动，亚当继续关注事态；保持距离也成为这次历史反思的一部分。" } }
     ]
   },
 
@@ -625,15 +625,15 @@
     urgentText: "枪声四起！一位民兵倒在了路中间，子弹在他身边飞过——",
     timeoutText: "你呆立在原地。等枪声停歇时，那位民兵已经被战友拖走了。你不知道他是否还活着。",
     choices: [
-      { text: "冲上去把受伤的民兵拖到掩体后面", effects: { justice: 15 } },
-      { text: "捡起民兵的步枪，加入战斗", effects: { freedom: 15 } },
-      { text: "高声呼喊让其他人来帮忙", effects: { equality: 10 } },
-      { text: "趴下躲避，保护自己", effects: { rule: 5 } }
+      { text: "冲上去把受伤的民兵拖到掩体后面", effects: { justice: 15 }, npcOutcome: { id: "militiaman", state: "rescued_ally", text: "你冒险将伤员拖到掩体后。虚构角色米勒看见了你的救援，但战局和历史结果不因此改写。" } },
+      { text: "捡起民兵的步枪，加入战斗", effects: { freedom: 15 }, npcOutcome: { id: "militiaman", state: "joined_battle", text: "你捡起步枪参加战斗。米勒看到你的勇气，也提醒战火仍危及身边的伤员。" } },
+      { text: "高声呼喊让其他人来帮忙", effects: { equality: 10 }, npcOutcome: { id: "militiaman", state: "called_help", text: "你大声呼喊救援。米勒听见你寻求协作，伤员是否及时获救仍取决于现场情况。" } },
+      { text: "趴下躲避，保护自己", effects: { rule: 5 }, npcOutcome: { id: "militiaman", state: "protected_self", text: "你先保护自己，没有立即介入救援。米勒理解枪火下的恐惧，伤员仍在危险之中。" } }
     ]
   },
 
   { type: "npc_fate_event", npcId: "militiaman", newState: "brave",
-    eventText: "民兵队长米勒在莱克星顿第一个开枪。他说：'我没有选择。他们要夺走我们的一切。'" },
+    eventText: "莱克星顿的第一枪究竟由谁打响，史料至今没有定论。米勒是本剧本虚构的民兵角色，他在混乱中决定保护同伴。" },
 
   { type: "hook", text: "莱克星顿的枪声响了。这一枪，打响了持续八年的战争。可谁也没有想到，这一枪也打碎了旧世界的秩序。" },
 
@@ -1217,7 +1217,7 @@
 
 <!-- Game Engine -->
 <script src="assets/js/game-hooks.js?v=20260804"></script>
-<script src="engine.js?v=20260526e"></script>
+<script src="engine.js?v=20261026endingfix"></script>
 
 </body>
 </html>

@@ -175,7 +175,7 @@
 <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 glass-panel border-b border-r border-secondary/30 rotate-45"></div>
 </div>
 </div>
-<img alt="子衿 from Genshin Impact" class="w-full h-full object-contain relative z-10" src="images/characters/zijin/portrait.png?v=5" loading="lazy"/>
+<img alt="子衿 from Genshin Impact" class="w-full h-full object-contain relative z-10" src="images/characters/zijin/portrait-home.webp?v=20261026" onerror="this.onerror=null;this.src='images/characters/zijin/portrait.png?v=5'" loading="lazy"/>
 <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-center">
 <div class="bg-secondary/20 backdrop-blur-md px-4 py-1 rounded-full border border-secondary/40 text-secondary text-sm font-label tracking-widest whitespace-nowrap">
                         <span id="char-left-name">子衿 · 历史扮演者</span>
@@ -190,7 +190,7 @@
 <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 glass-panel border-b border-r border-tertiary/30 rotate-45"></div>
 </div>
 </div>
-<img alt="洛书 from Genshin Impact" class="w-full h-full object-contain relative z-10" src="images/characters/luoshu/portrait.png" loading="lazy"/>
+<img alt="洛书 from Genshin Impact" class="w-full h-full object-contain relative z-10" src="images/characters/luoshu/portrait-home.webp?v=20261026" onerror="this.onerror=null;this.src='images/characters/luoshu/portrait.png'" loading="lazy"/>
 <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-center">
 <div class="bg-tertiary/20 backdrop-blur-md px-4 py-1 rounded-full border border-tertiary/40 text-tertiary text-sm font-label tracking-widest whitespace-nowrap">
                         <span id="char-right-name">洛书 · 历史见证者</span>
@@ -206,7 +206,7 @@
 </button>
 <!-- Profile/Login Button (Top Right) -->
 <div id="profile-login" class="fixed top-4 right-4 z-50 flex items-center">
-<button id="btn-profile" class="w-8 h-8 rounded-full border border-primary overflow-hidden bg-slate-900/60 backdrop-blur-md hover:border-amber-400 transition-all shadow-lg" title="登录/个人中心">
+<button id="btn-profile" class="w-8 h-8 rounded-full border border-primary overflow-hidden bg-slate-900/60 backdrop-blur-md hover:border-amber-400 transition-all shadow-lg" title="本机学习档案（不支持跨设备同步）">
 <img alt="profile portrait" class="w-full h-full object-cover" src="images/ui/scholar_avatar.png" loading="lazy"/>
 </button>
 </div>
@@ -360,7 +360,7 @@ document.addEventListener('DOMContentLoaded', function() {
       loginForm.style.display = '';
       logoutSection.style.display = 'none';
       loginTitle.textContent = '账号登录 / 注册';
-      loginTip.textContent = '登录后可同步学习进度';
+      loginTip.textContent = '仅在此浏览器保存进度，不支持云端同步；请勿使用常用密码。';
     }
   }
 
@@ -451,7 +451,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   var btnProfile = document.getElementById('btn-profile');
-  if (btnProfile) btnProfile.addEventListener('click', showLoginModal);
+  if (btnProfile) btnProfile.addEventListener('click', function() { navigateTo('my-learning.html'); });
 
   document.getElementById('login-modal-close').addEventListener('click', hideLoginModal);
   backdrop.addEventListener('click', hideLoginModal);

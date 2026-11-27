@@ -321,6 +321,9 @@ document.getElementById('menu-toggle')?.addEventListener('click', function() {
 <script>
 const params = new URLSearchParams(location.search);
 const scriptId = params.get('id') || params.get('script') || 'french_revolution';
+if ((params.has('id') || params.has('script')) && !SCRIPT_REGISTRY[scriptId]) {
+  window.location.replace('script-select.html?notice=invalid-script');
+}
 const scriptInfo = SCRIPT_REGISTRY[scriptId] || SCRIPT_REGISTRY['french_revolution'];
 
 // 立即更新页面标题（不等 DOMContentLoaded）

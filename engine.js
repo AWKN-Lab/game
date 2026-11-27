@@ -90,7 +90,7 @@ window.GAME_CONFIG = window.GAME_CONFIG || {
     },
     {
       q: "《人权宣言》和社会主义核心价值观都强调'自由、平等'，这说明了什么？",
-      template: "①说明了自由平等是人类共同的追求，不分国界和历史时期。\n②《人权宣言》首次以法律形式宣告了人权、法治、自由、平等原则。\n③社会主义核心价值观社会层面也包含'自由、平等、公正、法治'。\n④法治是自由的保障，法律面前人人平等是法治的基本原则。\n⑤结合材料：从法国大革命到今天，人类对公平正义的追求从未停止，法治是实现这些价值的必由之路。",
+      template: "①说明了自由平等是人类共同的追求，不分国界和历史时期。\n②1789年，法国制宪议会通过《人权宣言》，宣告了人权、法治、自由、分权、平等和保护私有财产等原则。\n③社会主义核心价值观社会层面也包含'自由、平等、公正、法治'。\n④法治是自由的保障，法律面前人人平等是法治的基本原则。\n⑤结合材料：从法国大革命到今天，人类对公平正义的追求从未停止，法治是实现这些价值的必由之路。",
       related: ["k_declaration", "k_freedom_law", "k_napoleon_code"],
       values: ["freedom", "equality", "rule"]
     }
@@ -803,7 +803,9 @@ function showEnding() {
   }
   if (endBg) document.getElementById('gameScene').style.backgroundImage = `url('${endBg}')`;
   if (GAME_CONFIG.endingTitles) {
-    document.getElementById('sceneLabel').textContent = GAME_CONFIG.endingTitles[endingType] || '—— 结局 ——';
+    const configuredTitle = GAME_CONFIG.endingTitles[endingType];
+    document.getElementById('sceneLabel').textContent = typeof configuredTitle === 'string'
+      ? configuredTitle : (configuredTitle && typeof configuredTitle.title === 'string' ? configuredTitle.title : '—— 结局 ——');
   } else {
     document.getElementById('sceneLabel').textContent = '—— 结局 ——';
   }
@@ -1571,6 +1573,18 @@ function updateNpcFate(npcId, newState, eventText) {
   DataStore.saveProgress({ scriptId: GAME_CONFIG.scriptId, dialogIndex, gameValues: {...gameValues}, collectedItems: [...collectedItems], npcFate: JSON.parse(JSON.stringify(npcFate)), currentAct: '' });
 }
 
+// Keep the player's narrative decision separate from later canonical historical events.
+function applyNpcChoiceOutcome(outcome) {
+  if (!outcome || !NPC_FATE_CONFIG || !npcFate[outcome.id]) return;
+  updateNpcFate(outcome.id, outcome.state, outcome.text);
+  npcFate[outcome.id].lastDecision = {
+    text: String(outcome.text || ''),
+    at: dialogIndex
+  };
+  // Final choice handler saves the advanced dialogue index; this metadata stays
+  // attached to the NPC when later scripted events update its historical fate.
+}
+
 function showNpcFateToast(name, stateText, eventText) {
   if (!NPC_FATE_CONFIG) return;
   let el = document.getElementById('npcFateToast');
@@ -1614,6 +1628,7 @@ function showNpcFateSummary() {
     order: 'fate-state-awakened', disappointed: 'fate-state-doubt', shaken: 'fate-state-worried',
     exiled: 'fate-state-exiled', arrested: 'fate-state-arrested'
   };
+  const safeText = value => String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
   let cardsHtml = '';
   for (const [id, cfg] of Object.entries(NPC_FATE_CONFIG)) {
     const fate = npcFate[id] || { state: 'unknown', events: [] };
@@ -1626,7 +1641,8 @@ function showNpcFateSummary() {
         <div class="npc-name">${cfg.name}</div>
         <div class="npc-title">${cfg.title}</div>
         <div class="npc-state ${stateClass}">${stateLabel}</div>
-        <div class="npc-desc">${lastEvent}</div>
+        <div class="npc-desc">${safeText(lastEvent)}</div>
+        ${fate.lastDecision ? `<div class="npc-desc" data-qa-decision="${safeText(id)}" style="margin-top:8px;border-top:1px solid rgba(234,192,107,0.35);padding-top:8px;color:#efd1a2"><strong>你的抉择回响：</strong>${safeText(fate.lastDecision.text)}</div>` : ''}
       </div>
     `;
   }
@@ -1860,7 +1876,10 @@ function pressureTimeout() {
       }
     }
     lastChoiceIndex = defaultIdx;
+    // 仅有显式配置时记下选项影响；历史大事件仍遵守既定史实。
+    if (choice.npcOutcome) applyNpcChoiceOutcome(choice.npcOutcome);
     dialogIndex++;
+    DataStore.saveProgress({ scriptId: GAME_CONFIG.scriptId, dialogIndex, gameValues: {...gameValues}, collectedItems: [...collectedItems], npcFate: JSON.parse(JSON.stringify(npcFate)), currentAct: ttCurrentAct() });
     showDialogLine();
   };
 }
@@ -1885,8 +1904,10 @@ function selectPressureChoice(idx) {
     }
   }
   lastChoiceIndex = idx;
+  if (choice.npcOutcome) applyNpcChoiceOutcome(choice.npcOutcome);
   playCorrectSFX();
   dialogIndex++;
+  DataStore.saveProgress({ scriptId: GAME_CONFIG.scriptId, dialogIndex, gameValues: {...gameValues}, collectedItems: [...collectedItems], npcFate: JSON.parse(JSON.stringify(npcFate)), currentAct: ttCurrentAct() });
   showDialogLine();
 }
 

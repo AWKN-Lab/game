@@ -150,7 +150,7 @@
         },
         student: {
           name: "进步学生", title: "青年革命者", avatar: "📖",
-          stateLabels: { unknown: "未知", inspired: "受到启发", propagandizing: "宣传革命", disillusioned: "理想破灭" }
+          stateLabels: { unknown: "未知", inspired: "受到启发", propagandizing: "宣传革命", watchful: "警惕权力失控", disillusioned: "理想破灭" }
         }
       },
       ESSAY_QUESTIONS: [
@@ -296,7 +296,7 @@
         { text: "C. 辛亥革命正式爆发", effects: { patriotism: -5 } }
       ]},
 
-      { speaker: "洛书", text: "答对了！从此，中国有了专门的革命组织。", scene: "honolulu", bg: "images/bg/honolulu.jpg", charRight: 'normal' },
+      { speaker: "洛书", text: "知识点：兴中会的成立，标志着中国资产阶级革命派的初步形成。从此，中国有了专门的革命组织。", scene: "honolulu", bg: "images/bg/honolulu.jpg", charRight: 'normal' },
 
       { type: "collectible", name: "兴中会火种" },
 
@@ -390,7 +390,7 @@
         { text: "C. 以上都是", effects: { democracy: 10, rule: 10 } }
       ]},
 
-      { speaker: "子衿", text: "答对了！《临时约法》是中国历史上第一部具有资产阶级共和国宪法性质的文件。", scene: "provisional_government", bg: "images/bg/provisional_government.jpg", charLeft: 'excited' },
+      { speaker: "子衿", text: "知识点：《临时约法》是中国历史上第一部具有资产阶级共和国宪法性质的文件。", scene: "provisional_government", bg: "images/bg/provisional_government.jpg", charLeft: 'excited' },
 
       { type: "collectible", name: "临时约法火种" },
 
@@ -427,17 +427,15 @@
     urgentText: "袁世凯手握北洋军，列强支持他。孙中山说：'如果我不让位，中国会陷入内战。'——",
     timeoutText: "你没有表态。孙中山独自做出了决定——让位给袁世凯。历史证明，这个决定带来了更大的灾难。",
     choices: [
-      { text: "支持孙中山——革命果实不能拱手让人！", effects: { justice: 15, democracy: 5 } },
-      { text: "理解孙中山的苦衷——和平比权力更重要", effects: { rule: 10, justice: 5 } },
-      { text: "建议孙中山设置条件限制袁世凯的权力", effects: { rule: 15 } },
-      { text: "沉默——政治太复杂了", effects: {} }
+      { text: "支持孙中山——革命果实不能拱手让人！", effects: { justice: 15, democracy: 5 }, npcOutcome: { id: "student", state: "propagandizing", text: "你提出坚持组织动员。进步学生决定继续宣传共和主张；历史上的权力交接仍按史实发生。" } },
+      { text: "理解孙中山的苦衷——和平比权力更重要", effects: { rule: 10, justice: 5 }, npcOutcome: { id: "student", state: "inspired", text: "你重视避免内战。进步学生理解和平交接的代价，也开始追问新政府如何约束权力。" } },
+      { text: "建议孙中山设置条件限制袁世凯的权力", effects: { rule: 15 }, npcOutcome: { id: "student", state: "watchful", text: "你主张以制度制约权力。进步学生开始搜集临时约法资料，追问条文如何真正落实。" } },
+      { text: "沉默——政治太复杂了", effects: {}, npcOutcome: { id: "student", state: "disillusioned", text: "你选择旁观。进步学生感到失望；他们意识到仅有共和之名仍不足以维护共和制度。" } }
     ]
   },
 
   { type: "npc_fate_event", npcId: "yuan_shikai", newState: "ambitious",
     eventText: "袁世凯接受了共和的名义，但他的眼中闪烁着另一种光芒。" },
-  { type: "npc_fate_event", npcId: "student", newState: "inspired",
-    eventText: "进步学生在革命中受到了启蒙。他们说：'辛亥革命告诉我们，只有彻底改变，才能真正改变。'" },
 
   { type: "hook", text: "袁世凯摘下了共和的面具，露出了帝制的真面目。可更可怕的是，很多人并不反对。" },
 
@@ -513,98 +511,9 @@
 
   { type: "knowledge", id: "k_juxianxing", name: "🛡️ 辛亥革命的局限性", desc: "辛亥革命没有完成反帝反封建的革命任务，没有改变中国半殖民地半封建社会的性质。", category: "历史" },
 
-      // ===== 结局一：历史结局（最符合史实） =====
-      { type: "act_transition", actTitle: "结局一", actSubtitle: "历史结局", bg: "images/bg/opera_house.jpg" },
-
-      { speaker: "子衿", text: "这就是真实的历史。辛亥革命虽然失败了，但它的历史意义是不可磨灭的。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'serious' },
-      { speaker: "洛书", text: "它推翻了清王朝的反动统治，结束了中国两千多年的封建君主专制制度。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charRight: 'solemn' },
-      { speaker: "子衿", text: "它使民主共和的观念深入人心。从此以后，任何复辟帝制的企图，都必然会失败。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'normal' },
-      { speaker: "洛书", text: "它还推动了中国民族资本主义的发展，为中国的进步打开了闸门。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charRight: 'normal' },
-      { speaker: "子衿", text: "从道法的角度看，辛亥革命告诉我们：爱国是每个公民的责任，民主是人类的共同追求。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'serious' },
-
-      // ===== 结局二：戏剧结局（子衿改编） =====
-      { type: "act_transition", actTitle: "结局二", actSubtitle: "戏剧结局", bg: "images/bg/nanjing.jpg" },
-
-      { speaker: "子衿", text: "我识破了袁世凯的阴谋，拒绝辞去临时大总统职务。", scene: "nanjing", bg: "images/bg/nanjing.jpg", charLeft: 'serious' },
-      { speaker: "子衿", text: "革命党人团结一心，打败了北洋军阀的军队。", scene: "nanjing", bg: "images/bg/nanjing.jpg", charLeft: 'excited' },
-      { speaker: "子衿", text: "我们真正实现了民主共和，建立了一个自由、平等、法治的新中国。", scene: "nanjing", bg: "images/bg/nanjing.jpg", charLeft: 'excited' },
-      { speaker: "洛书", text: "人民终于当家作主了！", scene: "nanjing", bg: "images/bg/nanjing.jpg", charRight: 'normal' },
-      { speaker: "子衿", text: "虽然这不是真实的历史，但它告诉我们：只要我们坚持民主和法治，就一定能实现国家的繁荣富强。", scene: "nanjing", bg: "images/bg/nanjing.jpg", charLeft: 'normal' },
-
-      // ===== 结局三：往生结局（洛书主导） =====
-      { type: "act_transition", actTitle: "结局三", actSubtitle: "往生结局", bg: "images/bg/lingtai.jpg" },
-
-      { speaker: "洛书", text: "我是星轨书院的洛书。今天，我来为所有在辛亥革命中牺牲的革命先烈送行。", scene: "lingtai", bg: "images/bg/lingtai.jpg", charRight: 'solemn' },
-      { speaker: "洛书", text: "你们为了国家的独立，为了人民的幸福，献出了自己宝贵的生命。", scene: "lingtai", bg: "images/bg/lingtai.jpg", charRight: 'solemn' },
-      { speaker: "洛书", text: "你们的血没有白流。你们播下的共和火种，已经在中华大地上生根发芽。", scene: "lingtai", bg: "images/bg/lingtai.jpg", charRight: 'normal' },
-      { speaker: "革命先烈", text: "我们的理想实现了吗？", scene: "lingtai", bg: "images/bg/lingtai.jpg", charLeft: 'martyr_ghost' },
-      { speaker: "洛书", text: "实现了！现在的中国，已经是一个独立、民主、富强的国家。", scene: "lingtai", bg: "images/bg/lingtai.jpg", charRight: 'normal' },
-      { speaker: "洛书", text: "人民过上了幸福的生活。你们的牺牲，换来了今天的和平与安宁。", scene: "lingtai", bg: "images/bg/lingtai.jpg", charRight: 'solemn' },
-      { speaker: "子衿", text: "（旁白）洛书为所有辛亥革命烈士举办了一场盛大的祭奠仪式。", scene: "lingtai", bg: "images/bg/lingtai.jpg", charLeft: 'serious' },
-      { speaker: "洛书", text: "历史不会忘记你们，人民不会忘记你们。", scene: "lingtai", bg: "images/bg/lingtai.jpg", charRight: 'solemn' },
-      { speaker: "洛书", text: "愿你们的灵魂安息。愿共和之光，永远照耀中华大地。", scene: "lingtai", bg: "images/bg/lingtai.jpg", charRight: 'solemn' },
-
-      // ===== 谢幕复盘与知识检测 =====
-      { type: "act_transition", actTitle: "谢幕", actSubtitle: "知识复盘", bg: "images/bg/opera_house.jpg" },
-
-      { speaker: "子衿", text: "演出圆满结束！现在让我们复盘今天学到的所有知识点。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'excited' },
-      { speaker: "子衿", text: "历史知识点：", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'normal' },
-      { speaker: "子衿", text: "1. 辛亥革命的指导思想：三民主义（民族、民权、民生）", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-      { speaker: "子衿", text: "2. 爆发标志：1911年10月10日武昌起义", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-      { speaker: "子衿", text: "3. 中华民国成立：1912年1月1日，南京", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-      { speaker: "子衿", text: "4. 重要成果：结束了中国两千多年的封建君主专制制度", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-      { speaker: "子衿", text: "5. 重要文献：《中华民国临时约法》", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-      { speaker: "子衿", text: "6. 历史意义：使民主共和观念深入人心", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-      { speaker: "子衿", text: "7. 局限性：没有完成反帝反封建的革命任务", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-
-      { speaker: "洛书", text: "道法知识点：", scene: "opera_house", bg: "images/bg/opera_house.jpg", charRight: 'normal' },
-      { speaker: "洛书", text: "1. 爱国主义是民族精神的核心，是我们每个人的责任", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-      { speaker: "洛书", text: "2. 民主是人类的共同追求，国家的权力属于人民", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-      { speaker: "洛书", text: "3. 法治是民主的保障，宪法是国家的根本法", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-      { speaker: "洛书", text: "4. 生命的意义在于对社会的贡献，为理想献身的精神永垂不朽", scene: "opera_house", bg: "images/bg/opera_house.jpg" },
-
-      // —— 知识测试 ——
-      { speaker: "子衿", text: "现在进行知识测试：", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'normal' },
-
-      { type: "choice", scene: "opera_house", "prompt": "第一题（历史）：辛亥革命的指导思想是什么？", choices: [
-        { text: "A. 自强求富", effects: { democracy: -5 } },
-        { text: "B. 三民主义", effects: { democracy: 10, patriotism: 10 } },
-        { text: "C. 民主科学", effects: { democracy: -5 } }
-      ]},
-      { speaker: "子衿", text: "答对了！三民主义是孙中山领导辛亥革命的指导思想。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'excited' },
-
-      { type: "choice", scene: "opera_house", "prompt": "第二题（历史）：辛亥革命最重要的历史功绩是什么？", choices: [
-        { text: "A. 推翻了清王朝的反动统治", effects: { patriotism: 5 } },
-        { text: "B. 结束了中国两千多年的封建君主专制制度", effects: { patriotism: 10, democracy: 10 } },
-        { text: "C. 使中国走上了资本主义道路", effects: { patriotism: -5 } }
-      ]},
-      { speaker: "洛书", text: "答对了！这是辛亥革命最伟大的历史功绩。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charRight: 'normal' },
-
-      { type: "choice", scene: "opera_house", "prompt": "第三题（道法）：下列关于爱国主义的说法，错误的是？", choices: [
-        { text: "A. 爱国主义是中华民族精神的核心", effects: { patriotism: -5 } },
-        { text: "B. 爱国主义就是要盲目排外", effects: { patriotism: 10, rule: 10 } },
-        { text: "C. 爱国主义是每个公民的基本义务", effects: { patriotism: -5 } }
-      ]},
-      { speaker: "子衿", text: "答对了！爱国主义不是盲目排外，而是理性的爱国。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'normal' },
-
-      { type: "choice", scene: "opera_house", "prompt": "第四题（道法）：《中华民国临时约法》规定「中华民国的主权属于全体国民」，这体现了什么原则？", choices: [
-        { text: "A. 主权在民原则", effects: { democracy: 10, rule: 10 } },
-        { text: "B. 三权分立原则", effects: { democracy: -5 } },
-        { text: "C. 法律面前人人平等原则", effects: { rule: -5 } }
-      ]},
-      { speaker: "洛书", text: "答对了！这是民主制度的核心原则。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charRight: 'normal' },
-
-      { type: "choice", scene: "opera_house", "prompt": "第五题（综合）：辛亥革命对我们今天的启示是什么？", choices: [
-        { text: "A. 只有革命才能救中国", effects: { democracy: -5 } },
-        { text: "B. 爱国、民主、法治是国家发展的基石", effects: { democracy: 10, rule: 10, patriotism: 10 } },
-        { text: "C. 辛亥革命完全失败了，没有任何意义", effects: { patriotism: -5 } }
-      ]},
-      { speaker: "子衿", text: "答对了！这正是辛亥革命留给我们最宝贵的精神财富。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'excited' },
-
-      // —— 结语 ——
-      { speaker: "洛书", text: "太棒了！你已经完全掌握了辛亥革命的所有知识点！", scene: "opera_house", bg: "images/bg/opera_house.jpg", charRight: 'normal' },
-      { speaker: "子衿", text: "希望大家能铭记历史，传承革命先烈的爱国精神和责任担当。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'serious' },
-      { speaker: "子衿", text: "我们下次时空剧场再见！", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'excited' },
+      // ===== 由结局引擎单独裁定结果，避免三结局顺序播放 =====
+      { speaker: "子衿", text: "历史的走向已经写定，但你在这段历史里如何取舍，将在谢幕时得到回应。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charLeft: 'serious' },
+      { speaker: "洛书", text: "接下来还有一次抉择。正式结局后会进入真实计分的五题知识测验。", scene: "opera_house", bg: "images/bg/opera_house.jpg", charRight: 'solemn' },
 
   // PC-XR-4：袁世凯称帝——是否反对
   {
@@ -630,7 +539,7 @@
 
 <!-- Game Engine -->
 <script src="assets/js/game-hooks.js?v=20260804"></script>
-<script src="engine.js?v=20260526e"></script>
+<script src="engine.js?v=20261026endingfix"></script>
 
 </body>
 </html>

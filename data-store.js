@@ -97,11 +97,13 @@
    */
   DataStore.saveProgress = function (data) {
     if (!data || !data.scriptId) return;
+    var previous = _get('progress_' + data.scriptId, null);
     _set('progress_' + data.scriptId, {
       scriptId: data.scriptId,
       dialogIndex: data.dialogIndex || 0,
       gameValues: data.gameValues || {},
       collectedItems: data.collectedItems || [],
+      npcFate: data.npcFate !== undefined ? data.npcFate : (previous && previous.npcFate) || null,
       currentAct: data.currentAct || '',
       savedAt: Date.now()
     });

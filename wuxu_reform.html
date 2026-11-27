@@ -134,11 +134,11 @@
       NPC_FATE_CONFIG: {
         kangyouwei: {
           name: "康有为", title: "维新领袖", avatar: "🧓",
-          stateLabels: { unknown: "未知", leading: "领导变法", exiled: "流亡海外", disillusioned: "幻灭" }
+          stateLabels: { unknown: "未知", leading: "领导变法", exiled: "流亡海外", disillusioned: "幻灭" , signed: "公开支持", moderated: "审慎支持", quiet_support: "私下支持", discouraged: "劝阻上书"}
         },
         tansitong: {
           name: "谭嗣同", title: "维新志士", avatar: "⚔️",
-          stateLabels: { unknown: "未知", determined: "决心赴死", imprisoned: "身陷囹圄", martyred: "英勇就义" }
+          stateLabels: { unknown: "未知", determined: "决心赴死", imprisoned: "身陷囹圄", martyred: "英勇就义" , accompanied: "表达陪伴", asked_last_words: "请留遗言", pleaded_escape: "劝其生还", silent_witness: "沉默见证"}
         },
         guangxu: {
           name: "光绪帝", title: "清朝皇帝", avatar: "👑",
@@ -351,10 +351,10 @@
     urgentText: "康有为正在征集签名，但你知道签了名就等于公开对抗朝廷——",
     timeoutText: "你犹豫了太久。当康有为收齐签名时，你的名字不在上面。后来你听说，签名的举人都被朝廷盯上了。",
     choices: [
-      { text: "毫不犹豫地签上自己的名字", effects: { justice: 15, patriotism: 5 } },
-      { text: "签上名字，但要求康有为措辞更温和", effects: { rule: 10, justice: 5 } },
-      { text: "支持但不签名——你还有家人要保护", effects: { rule: 5 } },
-      { text: "劝康有为放弃上书，太危险了", effects: {} }
+      { text: "毫不犹豫地签上自己的名字", effects: { justice: 15, patriotism: 5 }, npcOutcome: { id: "kangyouwei", state: "signed", text: "你在上书上公开署名，康有为感受到你的声援；这里是玩家参与的情境演绎。" } },
+      { text: "签上名字，但要求康有为措辞更温和", effects: { rule: 10, justice: 5 }, npcOutcome: { id: "kangyouwei", state: "moderated", text: "你签名并建议调整措辞，康有为听见了改革目标与现实阻力之间的权衡。" } },
+      { text: "支持但不签名——你还有家人要保护", effects: { rule: 5 }, npcOutcome: { id: "kangyouwei", state: "quiet_support", text: "你表达支持却没有公开署名，康有为理解你需要兼顾家人的风险。" } },
+      { text: "劝康有为放弃上书，太危险了", effects: {}, npcOutcome: { id: "kangyouwei", state: "discouraged", text: "你劝康有为暂缓行动，他没有因此放弃变法；你的担忧被记录下来。" } }
     ]
   },
 
@@ -710,10 +710,10 @@
     urgentText: "谭嗣同拒绝了逃跑的机会。他说：'各国变法，无不从流血而成。'他看向你——",
     timeoutText: "你没有回应。谭嗣同独自走向了刑场。后来你才知道，他在狱中写下了那首绝命诗。",
     choices: [
-      { text: "陪他到最后——有些事情值得用生命去守护", effects: { justice: 15, patriotism: 10 } },
-      { text: "尊重他的选择，但请他留下遗言", effects: { justice: 10, rule: 5 } },
-      { text: "再次劝他逃跑——活着才能继续变法的事业", effects: { reform: 10 } },
-      { text: "沉默——你已经说不出话了", effects: {} }
+      { text: "陪他到最后——有些事情值得用生命去守护", effects: { justice: 15, patriotism: 10 }, npcOutcome: { id: "tansitong", state: "accompanied", text: "你表达愿意陪伴谭嗣同面对险境。这是玩家的情境选择，不改变谭嗣同最终遇害的史实。" } },
+      { text: "尊重他的选择，但请他留下遗言", effects: { justice: 10, rule: 5 }, npcOutcome: { id: "tansitong", state: "asked_last_words", text: "你请求谭嗣同把心愿留给后人。他的历史命运不变，你选择珍视最后的声音。" } },
+      { text: "再次劝他逃跑——活着才能继续变法的事业", effects: { reform: 10 }, npcOutcome: { id: "tansitong", state: "pleaded_escape", text: "你再次劝他保存生命继续变法。谭嗣同坚持自己的立场，这份分歧成为你反思的起点。" } },
+      { text: "沉默——你已经说不出话了", effects: {}, npcOutcome: { id: "tansitong", state: "silent_witness", text: "你在悲痛中沉默。谭嗣同仍独自面对历史抉择，你记住了没有说出口的话。" } }
     ]
   },
 
@@ -934,7 +934,7 @@
 
 <!-- Game Engine -->
 <script src="assets/js/game-hooks.js?v=20260804"></script>
-<script src="engine.js?v=20260526e"></script>
+<script src="engine.js?v=20261026endingfix"></script>
 
 </body>
 </html>

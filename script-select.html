@@ -372,6 +372,14 @@ button:active { transform: scale(0.9); }
   });
 
   document.addEventListener('DOMContentLoaded', () => {
+    if (new URLSearchParams(location.search).get('notice') === 'invalid-script') {
+      const notice = document.createElement('div');
+      notice.setAttribute('role', 'alert');
+      notice.textContent = '未找到该剧本，已返回剧本选择。请选择列表中的剧本。';
+      notice.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);max-width:90vw;z-index:10000;padding:12px 20px;border:1px solid #fbbf24;border-radius:10px;background:#172033;color:#fde68a;font-size:14px;box-shadow:0 8px 24px #0009';
+      document.body.appendChild(notice);
+      setTimeout(() => notice.remove(), 7000);
+    }
     document.querySelectorAll('.script-card').forEach(function(card) {
       card.setAttribute('tabindex', '0');
       card.setAttribute('role', 'button');

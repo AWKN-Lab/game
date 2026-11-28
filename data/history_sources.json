@@ -93,6 +93,46 @@
           "type": "primary"
         }
       ]
+    },
+    {
+      "sourceId": "uk-peoples-charter-1838",
+      "title": "《人民宪章》（1838年，英国宪章运动六点要求）",
+      "claim": "1838年《人民宪章》提出六点要求：年满21岁男子普选权、无财产资格限制、平等选区、议员支薪、年度议会、秘密投票；1839年第一次请愿获1,280,958个签名。页面EV-IR-3宪章请愿书证物卡的六点表述与英国议会官方记载一致，核实通过。",
+      "status": "verified",
+      "reviewedBy": "lingguang",
+      "reviewedAt": "2026-11-29",
+      "teacherReview": "pending",
+      "references": [
+        {
+          "title": "The 1838 People's Charter（英国议会官方展览页）",
+          "url": "https://www.parliament.uk/about/living-heritage/evolutionofparliament/2015-parliament-in-the-making/get-involved1/2015-banners-exhibition/ross-sinclair/1838-peoples-charter-gallery/",
+          "grade": "high",
+          "type": "primary"
+        }
+      ]
+    },
+    {
+      "sourceId": "uk-trade-union-growth-1824-1892",
+      "title": "英国工会会员增长（1824年废《结社法》至1892年官方统计）",
+      "claim": "1824年英国议会废除全部《结社法》并立法认可工人结社（1825年因罢工潮部分回退）；工会从少数熟练技工行业起步，会员到1850年约10万量级，百万量级出现在1880s-1890s——官方统计1892年约150万人。「1850年已有超过100万工会会员」的说法不成立。",
+      "status": "verified",
+      "reviewedBy": "lingguang",
+      "reviewedAt": "2026-11-29",
+      "teacherReview": "pending",
+      "references": [
+        {
+          "title": "Trade Union Statistics（GOV.UK官方统计公报，1892年约150万）",
+          "url": "https://www.gov.uk/government/statistics/trade-union-statistics-2025/trade-union-membership-uk-1995-to-2025-statistical-bulletin",
+          "grade": "high",
+          "type": "primary"
+        },
+        {
+          "title": "Hansard上院1871年5月1日辩论（1824年废法与1825年回退）",
+          "url": "https://hansard.parliament.uk/Lords/1871-05-01/debates/0823bbeb-7b30-46d0-b1b7-b0ddb29995e8/LordsChamber",
+          "grade": "high",
+          "type": "primary"
+        }
+      ]
     }
   ],
   "corrections": [
@@ -118,6 +158,14 @@
       "before": "这是人类历史上第一次以法律形式确认天赋人权。",
       "after": "把天赋人权写进法律文件，它并不是第一次——13年前的1776年，《弗吉尼亚权利法案》和美国《独立宣言》已经先声，马克思就把《独立宣言》称为'第一个人权宣言'；《人权宣言》的贡献在于把这套原则凝练成统一纲领，并由此传遍欧洲。",
       "sourceId": "us-virginia-declaration-1776",
+      "correctedAt": "2026-11-29"
+    },
+    {
+      "file": "industrial_revolution.html",
+      "location": "EV-IR-3 证物卡《工会运动发展记录》（原1117行）",
+      "before": "到 1850 年，英国已有超过 100 万工人加入工会。",
+      "after": "工会从少数熟练技工行业起步，会员稳步增长——官方统计到 1892 年已约 150 万人。",
+      "sourceId": "uk-trade-union-growth-1824-1892",
       "correctedAt": "2026-11-29"
     }
   ]

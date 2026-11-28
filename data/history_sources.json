@@ -133,6 +133,98 @@
           "type": "primary"
         }
       ]
+    },
+    {
+      "sourceId": "cn-provisional-constitution-1912",
+      "title": "《中华民国临时约法》（1912年3月11日）「第一部」断言",
+      "claim": "《中华民国临时约法》是中国历史上第一部具有资产阶级共和国宪法性质的文件（注意：《钦定宪法大纲》是第一部宪法性文件，二者不矛盾），规定中华民国主权属于全体国民。页面xinhai_revolution.html结业题选项与provisional_government回响卡表述与权威口径一致，核实通过，无需修正。",
+      "status": "verified",
+      "reviewedBy": "lingguang",
+      "reviewedAt": "2026-11-29",
+      "teacherReview": "pending",
+      "references": [
+        {
+          "title": "中华民国临时约法（百度百科，地位=中国第一部资产阶级宪法性文件）",
+          "url": "https://baike.baidu.com/item/%E4%B8%AD%E5%8D%8E%E6%B0%91%E5%9B%BD%E4%B8%B4%E6%97%B6%E7%BA%A6%E6%B3%95/2045411",
+          "grade": "high",
+          "type": "secondary"
+        },
+        {
+          "title": "纪念辛亥革命100周年（全国政协网，约法具有资产阶级共和国宪法性质）",
+          "url": "http://www.cppcc.gov.cn/zxww/xinhai100/jlmg/index.shtml",
+          "grade": "high",
+          "type": "primary"
+        }
+      ]
+    },
+    {
+      "sourceId": "cn-xingzhonghui-1894",
+      "title": "兴中会（1894年11月24日檀香山）「第一个资产阶级革命团体」断言",
+      "claim": "1894年11月24日孙中山在檀香山创立兴中会，是中国近代第一个民主革命团体/资产阶级革命团体，章程第一次提出「振兴中华」。页面honolulu回响卡与子衿台词表述正确，核实通过，无需修正。",
+      "status": "verified",
+      "reviewedBy": "lingguang",
+      "reviewedAt": "2026-11-29",
+      "teacherReview": "pending",
+      "references": [
+        {
+          "title": "孙中山与政党创设（民革中央官网，中国近代第一个民主革命团体）",
+          "url": "http://www.minge.gov.cn/n1/2026/0401/c415153-40693584.html",
+          "grade": "high",
+          "type": "primary"
+        },
+        {
+          "title": "兴中会（百度百科）",
+          "url": "https://baike.baidu.com/item/%E5%85%B4%E4%B8%AD%E4%BC%9A/1046040",
+          "grade": "medium",
+          "type": "secondary"
+        }
+      ]
+    },
+    {
+      "sourceId": "cn-tongmenghui-1905",
+      "title": "中国同盟会（1905年8月20日东京）「第一个全国性资产阶级革命政党」断言",
+      "claim": "1905年8月20日兴中会、华兴会、光复会在东京合并成立中国同盟会，是中国第一个全国性的资产阶级革命政党，纲领「驱除鞑虏，恢复中华，创立民国，平均地权」后阐发为三民主义。页面tokyo回响卡表述正确，核实通过，无需修正。",
+      "status": "verified",
+      "reviewedBy": "lingguang",
+      "reviewedAt": "2026-11-29",
+      "teacherReview": "pending",
+      "references": [
+        {
+          "title": "广东省档案馆辛亥革命档案（中国第一个资产阶级政党——中国同盟会）",
+          "url": "https://da.gd.gov.cn/portal_home/wap/archivesDetail/4087",
+          "grade": "high",
+          "type": "primary"
+        },
+        {
+          "title": "孙中山与辛亥革命（全国哲学社会科学工作办公室，全国性的革命政党）",
+          "url": "http://www.nopss.gov.cn/GB/219567/219576/15840968.html",
+          "grade": "high",
+          "type": "primary"
+        }
+      ]
+    },
+    {
+      "sourceId": "cn-first-bourgeois-republic-1912",
+      "title": "南京临时政府（1912年1月1日）「第一个资产阶级共和国政府」断言",
+      "claim": "1912年1月1日中华民国临时政府在南京成立、孙中山就任临时大总统，中华民国是中国历史上第一个资产阶级共和国（亚洲第一个共和国），南京临时政府即第一个资产阶级共和国政府。页面nanjing_1912回响卡表述正确，核实通过，无需修正。",
+      "status": "verified",
+      "reviewedBy": "lingguang",
+      "reviewedAt": "2026-11-29",
+      "teacherReview": "pending",
+      "references": [
+        {
+          "title": "纪念辛亥革命100周年（全国政协网，亚洲第一个共和国）",
+          "url": "http://www.cppcc.gov.cn/zxww/xinhai100/jlmg/index.shtml",
+          "grade": "high",
+          "type": "primary"
+        },
+        {
+          "title": "中国同盟会（快懂百科，成立中国历史上第一个资产阶级共和国——中华民国）",
+          "url": "https://m.baike.com/wikiid/7258121542457638912",
+          "grade": "medium",
+          "type": "secondary"
+        }
+      ]
     }
   ],
   "corrections": [

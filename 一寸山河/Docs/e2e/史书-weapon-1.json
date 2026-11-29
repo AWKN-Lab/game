@@ -1,0 +1,351 @@
+{
+  "seed": 1,
+  "pick": "weapon",
+  "duration": 440.3,
+  "won": true,
+  "reason": "boss",
+  "runId": "l1-1-mx1w4vm0",
+  "bossDown": true,
+  "nodeCopyCount": 1,
+  "l1Cells": {
+    "dual": 1,
+    "single_tagged": 0,
+    "rumor": 3,
+    "blank": 8
+  },
+  "l1Rumors": 3,
+  "kills": 29487,
+  "level": 25,
+  "picks": [
+    {
+      "cellNo": 1,
+      "eventId": null,
+      "pick": "dual"
+    },
+    {
+      "cellNo": 2,
+      "eventId": null,
+      "pick": "rumor"
+    },
+    {
+      "cellNo": 3,
+      "eventId": null,
+      "pick": "rumor"
+    },
+    {
+      "cellNo": 4,
+      "eventId": null,
+      "pick": "rumor"
+    },
+    {
+      "cellNo": 5,
+      "eventId": null,
+      "pick": "blank"
+    },
+    {
+      "cellNo": 6,
+      "eventId": null,
+      "pick": "blank"
+    },
+    {
+      "cellNo": 7,
+      "eventId": null,
+      "pick": "blank"
+    },
+    {
+      "cellNo": 8,
+      "eventId": null,
+      "pick": "blank"
+    },
+    {
+      "cellNo": 9,
+      "eventId": null,
+      "pick": "blank"
+    },
+    {
+      "cellNo": 10,
+      "eventId": null,
+      "pick": "blank"
+    },
+    {
+      "cellNo": 11,
+      "eventId": null,
+      "pick": "blank"
+    },
+    {
+      "cellNo": 12,
+      "eventId": null,
+      "pick": "blank"
+    }
+  ],
+  "page": {
+    "era": "承平二十七年",
+    "campaign": "朔北之役",
+    "title": "朔北战纪",
+    "lines": [
+      {
+        "no": 1,
+        "numeral": "一",
+        "title": "出师之日",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "承平二十七年九月，镇北将军裴峙受诏出朔北，发兵一万二千，辎重三千车。",
+        "blank": false
+      },
+      {
+        "no": 2,
+        "numeral": "二",
+        "title": "前锋中伏",
+        "kind": "rumor",
+        "sourceLabel": "传闻",
+        "text": "前锋营并未中伏，是将军遣他去送死——他看过粮册上的亏空。",
+        "blank": false
+      },
+      {
+        "no": 3,
+        "numeral": "三",
+        "title": "断粮三日",
+        "kind": "rumor",
+        "sourceLabel": "传闻",
+        "text": "粮车根本没来。转输使把军粮卖给了白草堡的商人，账上记作霉烂。",
+        "blank": false
+      },
+      {
+        "no": 4,
+        "numeral": "四",
+        "title": "夜袭狼胥营",
+        "kind": "rumor",
+        "sourceLabel": "传闻",
+        "text": "所焚是空营，斩获三百出自行营书手，一夜之间添上去的。",
+        "blank": false
+      },
+      {
+        "no": 5,
+        "numeral": "五",
+        "title": "副将战殁",
+        "kind": "blank",
+        "sourceLabel": "阙如",
+        "text": "",
+        "blank": true
+      },
+      {
+        "no": 6,
+        "numeral": "六",
+        "title": "民堡开关",
+        "kind": "blank",
+        "sourceLabel": "阙如",
+        "text": "",
+        "blank": true
+      },
+      {
+        "no": 7,
+        "numeral": "七",
+        "title": "黑水暴涨",
+        "kind": "blank",
+        "sourceLabel": "阙如",
+        "text": "",
+        "blank": true
+      },
+      {
+        "no": 8,
+        "numeral": "八",
+        "title": "合围之日",
+        "kind": "blank",
+        "sourceLabel": "阙如",
+        "text": "",
+        "blank": true
+      },
+      {
+        "no": 9,
+        "numeral": "九",
+        "title": "生擒郁律",
+        "kind": "blank",
+        "sourceLabel": "阙如",
+        "text": "",
+        "blank": true
+      },
+      {
+        "no": 10,
+        "numeral": "十",
+        "title": "论功",
+        "kind": "blank",
+        "sourceLabel": "阙如",
+        "text": "",
+        "blank": true
+      },
+      {
+        "no": 11,
+        "numeral": "十一",
+        "title": "军中立碑",
+        "kind": "blank",
+        "sourceLabel": "阙如",
+        "text": "",
+        "blank": true
+      },
+      {
+        "no": 12,
+        "numeral": "十二",
+        "title": "班师",
+        "kind": "blank",
+        "sourceLabel": "阙如",
+        "text": "",
+        "blank": true
+      }
+    ],
+    "dimensions": [
+      {
+        "key": "evidence",
+        "label": "徵实",
+        "value": 25,
+        "hint": "两源相证者"
+      },
+      {
+        "key": "coverage",
+        "label": "备录",
+        "value": 33.3,
+        "hint": "十二格已录"
+      },
+      {
+        "key": "upright",
+        "label": "直笔",
+        "value": 25,
+        "hint": "档案站住者"
+      },
+      {
+        "key": "balance",
+        "label": "持平",
+        "value": 62.5,
+        "hint": "笔无所偏"
+      }
+    ],
+    "score": {
+      "sum": 3.5,
+      "base": 14.58,
+      "rumors": 3,
+      "penalty": 15,
+      "value": 0,
+      "floored": false
+    },
+    "tier": "single",
+    "tierLabel": "单源",
+    "lean": -0.375,
+    "leanLabel": "偏诬",
+    "seal": {
+      "seal": {
+        "id": "guzheng",
+        "text": "孤证",
+        "gloss": "一源独存"
+      },
+      "slantMark": false
+    },
+    "closing": "一源独存，事不可断。双源不过数格，后世当知未照。",
+    "signature": {
+      "name": "沈砚",
+      "source": "default"
+    },
+    "counts": {
+      "filled": 4,
+      "dual": 1,
+      "rumor": 3,
+      "blank": 8
+    }
+  },
+  "resultCells": [
+    {
+      "no": 1,
+      "title": "出师之日",
+      "kind": "dual",
+      "source": "archive",
+      "text": "承平二十七年九月，镇北将军裴峙受诏出朔北，发兵一万二千，辎重三千车。",
+      "eventId": null
+    },
+    {
+      "no": 2,
+      "title": "前锋中伏",
+      "kind": "rumor",
+      "source": "rumor",
+      "text": "前锋营并未中伏，是将军遣他去送死——他看过粮册上的亏空。",
+      "eventId": null
+    },
+    {
+      "no": 3,
+      "title": "断粮三日",
+      "kind": "rumor",
+      "source": "rumor",
+      "text": "粮车根本没来。转输使把军粮卖给了白草堡的商人，账上记作霉烂。",
+      "eventId": null
+    },
+    {
+      "no": 4,
+      "title": "夜袭狼胥营",
+      "kind": "rumor",
+      "source": "rumor",
+      "text": "所焚是空营，斩获三百出自行营书手，一夜之间添上去的。",
+      "eventId": null
+    },
+    {
+      "no": 5,
+      "title": "副将战殁",
+      "kind": "blank",
+      "source": null,
+      "text": "",
+      "eventId": null
+    },
+    {
+      "no": 6,
+      "title": "民堡开关",
+      "kind": "blank",
+      "source": null,
+      "text": "",
+      "eventId": null
+    },
+    {
+      "no": 7,
+      "title": "黑水暴涨",
+      "kind": "blank",
+      "source": null,
+      "text": "",
+      "eventId": null
+    },
+    {
+      "no": 8,
+      "title": "合围之日",
+      "kind": "blank",
+      "source": null,
+      "text": "",
+      "eventId": null
+    },
+    {
+      "no": 9,
+      "title": "生擒郁律",
+      "kind": "blank",
+      "source": null,
+      "text": "",
+      "eventId": null
+    },
+    {
+      "no": 10,
+      "title": "论功",
+      "kind": "blank",
+      "source": null,
+      "text": "",
+      "eventId": null
+    },
+    {
+      "no": 11,
+      "title": "军中立碑",
+      "kind": "blank",
+      "source": null,
+      "text": "",
+      "eventId": null
+    },
+    {
+      "no": 12,
+      "title": "班师",
+      "kind": "blank",
+      "source": null,
+      "text": "",
+      "eventId": null
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+PASS  B-02 四角推 12s 不越界、不卡死   贴边误差 0.000/0.000，边界 x 28~722 / y 214~1298
+PASS  B-02 上沿留出读数区（刘海/安全区）   y0-r=197
+PASS  B-02 抄录时移速 −30%   位移比 0.700
+PASS  B-05 蝗：蓄力 0.3s→直冲 0.45s（冲刺速度远高于走）   dash 单帧 5.54px / aim 单帧 0.00px
+PASS  B-05 潦：推挤体积把贴身敌人挤开   间距 16.0→35.6
+PASS  B-05 燧：中距 250 上每 2.4s 抛火   6s 内抛 2 枚，距玩家 200px
+PASS  B-07 升级节奏贴计划前三锚点（±10s）   计划 7.3/84.9/267.1s → 实测 Lv2/10/20 于 8.9/81.4/264.8s，差 1.6/3.5/2.3s
+PASS  B-07 25 级上限 & 第四锚点在关内不可达（如实记录）   关内终局 t=463.5s / Lv25；计划的 464.4s 锚点属 25 级，本局在 436s 打碎漏刻即结束
+PASS  B-10 六个人名按序抄录、抄录时减速   namesDone=6 / 6，首个 康广仁，减速=true
+PASS  B-10 「记得最全」只在 6 名全抄时成立   allNames()=true，dual 6 / single_tagged 6
+PASS  B-11 RunResult 恰好 10 字段、不多写一个字   seed,duration,kills,level,weaponLv,cells,rumorsUsed,names,zheng,tier
+PASS  B-11 cells 四格与证分同源   cells dual,single_tagged,rumor,blank，zheng 40，tier single_source
+PASS  B-14 摇杆死区 12px / 命中停顿 / 震屏都在   deadzone 12，ringR 62
+PASS  B-14 收网闭合触发命中停顿 + 震屏   hitstop=true shake=true（闭合 40 次）
+
+结论: 14/14 通过

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>rAF control</title>
+<body style="margin:0;background:#111">
+<canvas id="c" width="750" height="1334" style="width:750px;height:1334px"></canvas>
+<script>
+// 对照组：只做一次极小的 clear+画一个方块的 rAF 循环，用来量本机（含 CPU 降速）的帧节奏基线
+const c = document.getElementById('c'), x = c.getContext('2d');
+let n = 0;
+function loop() { x.clearRect(0, 0, 750, 1334); x.fillStyle = '#333'; x.fillRect(100 + (n++ % 300), 200, 40, 40); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body>

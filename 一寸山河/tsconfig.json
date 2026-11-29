@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "module": "none",
+    "outFile": "dist/l1.js",
+    "lib": ["ES2018", "DOM"],
+    "strict": false,
+    "noImplicitAny": false,
+    "noUnusedLocals": false,
+    "removeComments": false,
+    "sourceMap": false,
+    "skipLibCheck": true
+  },
+  "files": [
+    "src/types.ts",
+    "src/config.gen.ts",
+    "src/mathx.ts",
+    "src/tuning.ts",
+    "src/perf.ts",
+    "src/joystick.ts",
+    "src/player.ts",
+    "src/enemy.ts",
+    "src/behavior.ts",
+    "src/wave.ts",
+    "src/damage.ts",
+    "src/net.ts",
+    "src/levelup.ts",
+    "src/boss.ts",
+    "src/names.ts",
+    "src/tutorial.ts",
+    "src/runend.ts",
+    "src/bridge.ts",
+    "src/world.ts",
+    "src/bot.ts",
+    "src/render.ts",
+    "src/input.ts",
+    "src/main.ts"
+  ]
+}

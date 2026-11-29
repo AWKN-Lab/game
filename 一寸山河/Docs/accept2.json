@@ -1,0 +1,75 @@
+{
+  "at": "2026-11-29T13:49:32.068Z",
+  "checks": [
+    {
+      "name": "B-02 四角推 12s 不越界、不卡死",
+      "ok": true,
+      "detail": "贴边误差 0.000/0.000，边界 x 28~722 / y 214~1298"
+    },
+    {
+      "name": "B-02 上沿留出读数区（刘海/安全区）",
+      "ok": true,
+      "detail": "y0-r=197"
+    },
+    {
+      "name": "B-02 抄录时移速 −30%",
+      "ok": true,
+      "detail": "位移比 0.700"
+    },
+    {
+      "name": "B-05 蝗：蓄力 0.3s→直冲 0.45s（冲刺速度远高于走）",
+      "ok": true,
+      "detail": "dash 单帧 5.54px / aim 单帧 0.00px"
+    },
+    {
+      "name": "B-05 潦：推挤体积把贴身敌人挤开",
+      "ok": true,
+      "detail": "间距 16.0→35.6"
+    },
+    {
+      "name": "B-05 燧：中距 250 上每 2.4s 抛火",
+      "ok": true,
+      "detail": "6s 内抛 2 枚，距玩家 200px"
+    },
+    {
+      "name": "B-07 升级节奏贴计划前三锚点（±10s）",
+      "ok": true,
+      "detail": "计划 7.3/84.9/267.1s → 实测 Lv2/10/20 于 8.9/81.4/264.8s，差 1.6/3.5/2.3s"
+    },
+    {
+      "name": "B-07 25 级上限 & 第四锚点在关内不可达（如实记录）",
+      "ok": true,
+      "detail": "关内终局 t=463.5s / Lv25；计划的 464.4s 锚点属 25 级，本局在 436s 打碎漏刻即结束"
+    },
+    {
+      "name": "B-10 六个人名按序抄录、抄录时减速",
+      "ok": true,
+      "detail": "namesDone=6 / 6，首个 康广仁，减速=true"
+    },
+    {
+      "name": "B-10 「记得最全」只在 6 名全抄时成立",
+      "ok": true,
+      "detail": "allNames()=true，dual 6 / single_tagged 0"
+    },
+    {
+      "name": "B-11 RunResult 恰好 10 字段、不多写一个字",
+      "ok": true,
+      "detail": "seed,duration,kills,level,weaponLv,cells,rumorsUsed,names,zheng,tier"
+    },
+    {
+      "name": "B-11 cells 四格与证分同源",
+      "ok": true,
+      "detail": "cells dual,single_tagged,rumor,blank，zheng 0，tier single_source"
+    },
+    {
+      "name": "B-14 摇杆死区 12px / 命中停顿 / 震屏都在",
+      "ok": true,
+      "detail": "deadzone 12，ringR 62"
+    },
+    {
+      "name": "B-14 收网闭合触发命中停顿 + 震屏",
+      "ok": true,
+      "detail": "hitstop=true shake=true（闭合 40 次）"
+    }
+  ]
+}

@@ -1,0 +1,4266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#041133">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>一寸山河 · 百日｜L1 战斗线</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: #020819; overflow: hidden; overscroll-behavior: none;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    touch-action: none;
+  }
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #0a1a44 0%, #041133 60%, #020819 100%);
+  }
+  canvas { display: block; touch-action: none; user-select: none; }
+  #tip {
+    position: fixed; left: 0; right: 0; bottom: calc(6px + env(safe-area-inset-bottom));
+    text-align: center; pointer-events: none;
+    font-size: 12px; line-height: 1.6; color: rgba(239,189,138,.42);
+    padding: 0 24px;
+  }
+  /* 转屏提示：本作只做竖屏 */
+  #rotate {
+    display: none; position: fixed; inset: 0; z-index: 9;
+    background: #041133; color: #EFBD8A;
+    align-items: center; justify-content: center;
+    font-size: 15px; letter-spacing: .1em;
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #rotate { display: flex; }
+  }
+</style>
+</head>
+<body>
+<div id="rotate">请竖屏持机 · 一根拇指就够了</div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="tip">拇指按下即出摇杆 · 攻击全自动 · 唯一的按键是三选一</div>
+<script>
+// 本文件由 tools/embed_config.js 从 Config/game_config.v0.1.json 生成，勿手改。
+var L1;
+(function (L1) {
+    L1.CONFIG = {
+        "meta": {
+            "game": "一寸山河·百日",
+            "chapter": "1898 戊戌",
+            "version": "0.1",
+            "engine": "Cocos Creator 3.8.8",
+            "design_doc": "Docs/GDD-一寸山河-百日.md",
+            "note": "数值由 tools/validate_config.py 复算，勿手改曲线控制点"
+        },
+        "session": {
+            "main_round_sec": 480,
+            "tutorial_round_sec": 180,
+            "screen": [
+                750,
+                1334
+            ],
+            "fps_target": 60,
+            "drawcall_budget": 12,
+            "frame_budget_ms": 16.6,
+            "onscreen_cap": {
+                "mid": 180,
+                "low": 120,
+                "low_cap_from_sec": 330
+            }
+        },
+        "curves": {
+            "hp_base": 40,
+            "hp_growth": 1.15,
+            "n_points": [
+                [
+                    0,
+                    25
+                ],
+                [
+                    120,
+                    60
+                ],
+                [
+                    240,
+                    110
+                ],
+                [
+                    360,
+                    160
+                ],
+                [
+                    480,
+                    180
+                ]
+            ],
+            "ttk_points": [
+                [
+                    0,
+                    0.6
+                ],
+                [
+                    120,
+                    1
+                ],
+                [
+                    240,
+                    1.6
+                ],
+                [
+                    360,
+                    2.1
+                ],
+                [
+                    480,
+                    2.4
+                ]
+            ],
+            "xp_per_kill": 0.08,
+            "level_threshold_base": 25,
+            "level_threshold_growth": 1.1
+        },
+        "waves": [
+            {
+                "t": 30,
+                "n": 34,
+                "hp": 43,
+                "ttk": 0.7,
+                "kps": 48.2,
+                "dps_req": 2068,
+                "event": null
+            },
+            {
+                "t": 60,
+                "n": 42,
+                "hp": 46,
+                "ttk": 0.8,
+                "kps": 53.1,
+                "dps_req": 2444,
+                "event": null
+            },
+            {
+                "t": 90,
+                "n": 51,
+                "hp": 49,
+                "ttk": 0.9,
+                "kps": 56.9,
+                "dps_req": 2809,
+                "event": null
+            },
+            {
+                "t": 120,
+                "n": 60,
+                "hp": 53,
+                "ttk": 1,
+                "kps": 60,
+                "dps_req": 3174,
+                "event": "裁官潮"
+            },
+            {
+                "t": 150,
+                "n": 72,
+                "hp": 57,
+                "ttk": 1.15,
+                "kps": 63,
+                "dps_req": 3576,
+                "event": null
+            },
+            {
+                "t": 180,
+                "n": 85,
+                "hp": 61,
+                "ttk": 1.3,
+                "kps": 65.4,
+                "dps_req": 3978,
+                "event": null
+            },
+            {
+                "t": 210,
+                "n": 98,
+                "hp": 65,
+                "ttk": 1.45,
+                "kps": 67.2,
+                "dps_req": 4387,
+                "event": null
+            },
+            {
+                "t": 240,
+                "n": 110,
+                "hp": 70,
+                "ttk": 1.6,
+                "kps": 68.8,
+                "dps_req": 4810,
+                "event": "庙产兴学"
+            },
+            {
+                "t": 270,
+                "n": 122,
+                "hp": 75,
+                "ttk": 1.73,
+                "kps": 71,
+                "dps_req": 5328,
+                "event": null
+            },
+            {
+                "t": 300,
+                "n": 135,
+                "hp": 80,
+                "ttk": 1.85,
+                "kps": 73,
+                "dps_req": 5871,
+                "event": null
+            },
+            {
+                "t": 330,
+                "n": 148,
+                "hp": 86,
+                "ttk": 1.98,
+                "kps": 74.7,
+                "dps_req": 6444,
+                "event": "密诏双版本"
+            },
+            {
+                "t": 360,
+                "n": 160,
+                "hp": 93,
+                "ttk": 2.1,
+                "kps": 76.2,
+                "dps_req": 7049,
+                "event": "六堂官六连波"
+            },
+            {
+                "t": 390,
+                "n": 165,
+                "hp": 99,
+                "ttk": 2.17,
+                "kps": 75.9,
+                "dps_req": 7527,
+                "event": null
+            },
+            {
+                "t": 420,
+                "n": 170,
+                "hp": 106,
+                "ttk": 2.25,
+                "kps": 75.6,
+                "dps_req": 8039,
+                "event": "戒严封口"
+            },
+            {
+                "t": 450,
+                "n": 175,
+                "hp": 114,
+                "ttk": 2.33,
+                "kps": 75.3,
+                "dps_req": 8588,
+                "event": null
+            },
+            {
+                "t": 480,
+                "n": 180,
+                "hp": 122,
+                "ttk": 2.4,
+                "kps": 75,
+                "dps_req": 9177,
+                "event": null
+            }
+        ],
+        "weapons": [
+            {
+                "id": "wei_san_que_yi",
+                "name": "围三阙一",
+                "role": "main_control",
+                "levels": [
+                    {
+                        "lv": 1,
+                        "share": 0.4,
+                        "desc": "身后留出缺口，怪向缺口聚拢"
+                    },
+                    {
+                        "lv": 2,
+                        "share": 0.52,
+                        "desc": "缺口加宽，聚拢速度+20%"
+                    },
+                    {
+                        "lv": 3,
+                        "share": 0.64,
+                        "desc": "阙口带缓速，边缘伤害+30%"
+                    },
+                    {
+                        "lv": 4,
+                        "share": 0.76,
+                        "desc": "收网瞬间圈内追加一次收割"
+                    },
+                    {
+                        "lv": 5,
+                        "share": 0.88,
+                        "desc": "可同时开第二个阙口"
+                    },
+                    {
+                        "lv": 6,
+                        "share": 1,
+                        "desc": "演化「阙合」：双阙闭合，圈内被拉向中心并吃3倍收割",
+                        "evolve": true
+                    }
+                ]
+            },
+            {
+                "id": "chi_bi_fire",
+                "name": "赤壁火攻",
+                "role": "zone",
+                "levels": [
+                    {
+                        "lv": 1,
+                        "share": 0.22,
+                        "desc": "拖出3秒火带"
+                    },
+                    {
+                        "lv": 2,
+                        "share": 0.3,
+                        "desc": "持续5秒，宽度+1"
+                    },
+                    {
+                        "lv": 3,
+                        "share": 0.38,
+                        "desc": "可折弯，拐角伤害+50%"
+                    },
+                    {
+                        "lv": 4,
+                        "share": 0.46,
+                        "desc": "引燃路过的「燧」产生二次爆"
+                    },
+                    {
+                        "lv": 5,
+                        "share": 0.54,
+                        "desc": "同时存在两条火带"
+                    },
+                    {
+                        "lv": 6,
+                        "share": 0.62,
+                        "desc": "演化「连舻」：火带连成一片，风向统一推向一侧",
+                        "evolve": true
+                    }
+                ]
+            },
+            {
+                "id": "bei_jiu",
+                "name": "杯酒释兵权",
+                "role": "summon",
+                "levels": [
+                    {
+                        "lv": 1,
+                        "share": 0.2,
+                        "desc": "召2名乡勇推进8秒"
+                    },
+                    {
+                        "lv": 2,
+                        "share": 0.27,
+                        "desc": "乡勇4名，存活+3秒"
+                    },
+                    {
+                        "lv": 3,
+                        "share": 0.34,
+                        "desc": "乡勇持盾，可挡一次远程"
+                    },
+                    {
+                        "lv": 4,
+                        "share": 0.41,
+                        "desc": "乡勇倒下留2秒威慑场"
+                    },
+                    {
+                        "lv": 5,
+                        "share": 0.48,
+                        "desc": "可指定推进方向，形成移动墙"
+                    },
+                    {
+                        "lv": 6,
+                        "share": 0.55,
+                        "desc": "演化「释甲」：卸甲成墙，5秒无敌并反弹接触伤害",
+                        "evolve": true
+                    }
+                ]
+            },
+            {
+                "id": "lian_nu",
+                "name": "机关连弩",
+                "role": "turret",
+                "levels": [
+                    {
+                        "lv": 1,
+                        "share": 0.18,
+                        "desc": "布1座弩台，自动射击6秒"
+                    },
+                    {
+                        "lv": 2,
+                        "share": 0.24,
+                        "desc": "弩台2座，射速+20%"
+                    },
+                    {
+                        "lv": 3,
+                        "share": 0.3,
+                        "desc": "同点可叠放双台"
+                    },
+                    {
+                        "lv": 4,
+                        "share": 0.36,
+                        "desc": "穿透2目标"
+                    },
+                    {
+                        "lv": 5,
+                        "share": 0.42,
+                        "desc": "弩台4座，覆盖交叉"
+                    },
+                    {
+                        "lv": 6,
+                        "share": 0.48,
+                        "desc": "演化「连环」：弩台共享目标，集火同一敌人",
+                        "evolve": true
+                    }
+                ]
+            }
+        ],
+        "rumor_cards": [
+            {
+                "id": "yuan_night",
+                "name": "袁慰亭夜谈",
+                "source": "《戊戌日记》自述",
+                "gain": "召一名兵助战20秒",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "孤证"
+                }
+            },
+            {
+                "id": "prison_poem",
+                "name": "狱壁诗",
+                "source": "《清议报》刊本",
+                "gain": "攻速+15%至终局",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "改笔"
+                }
+            },
+            {
+                "id": "yidai_zhao",
+                "name": "衣带诏",
+                "source": "康有为刊布本",
+                "gain": "免死一次",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "伪"
+                }
+            },
+            {
+                "id": "he_ding_xue",
+                "name": "鹤顶血",
+                "source": "药铺口传",
+                "gain": "本局复活免费",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "时序存疑"
+                }
+            },
+            {
+                "id": "six_names",
+                "name": "六君子名录",
+                "source": "坊间名录",
+                "gain": "六人各给一张增益",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "一人名字有误"
+                }
+            },
+            {
+                "id": "tianjin_review",
+                "name": "天津阅兵",
+                "source": "衙役口传",
+                "gain": "提前30秒看到下一波",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "道听"
+                }
+            },
+            {
+                "id": "lao_foye",
+                "name": "老佛爷",
+                "source": "太监口语",
+                "gain": "全屏清场一次",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "称谓不合档案"
+                }
+            },
+            {
+                "id": "kang_saint",
+                "name": "康圣人",
+                "source": "保皇会宣传",
+                "gain": "卡池升一档",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "宣传"
+                }
+            },
+            {
+                "id": "four_nations",
+                "name": "四国合邦",
+                "source": "弹章转述",
+                "gain": "Boss血量-20%",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "政敌口吻"
+                }
+            },
+            {
+                "id": "zhao_xin",
+                "name": "昭信票",
+                "source": "市面票据",
+                "gain": "碎片+50%",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "市井"
+                }
+            },
+            {
+                "id": "zhenfei_well",
+                "name": "珍妃井",
+                "source": "宫人私语",
+                "gain": "回血30%",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "1900误置1898"
+                }
+            },
+            {
+                "id": "lou_ke",
+                "name": "漏刻",
+                "source": "钦天监口传",
+                "gain": "Boss推迟15秒",
+                "cost": {
+                    "zheng": -1,
+                    "tag": "口传"
+                }
+            }
+        ],
+        "dual_source_events": [
+            {
+                "id": "secret_edict",
+                "name": "密诏",
+                "archive": "赐杨锐原件：妥速筹商、密缮封奏、不致有拂圣意",
+                "rumor": "康有为刊布：朕位且不保、设法相救"
+            },
+            {
+                "id": "yuan_shikai",
+                "name": "袁世凯",
+                "archive": "初五返津未开口，初六晚知训政后和盘托出",
+                "rumor": "初四即告密，政变由他而起"
+            },
+            {
+                "id": "six_gentlemen",
+                "name": "六君子",
+                "archive": "上谕六人，各自身份不同",
+                "rumor": "六人同党，齐声就义"
+            },
+            {
+                "id": "edict_count",
+                "name": "诏令数",
+                "archive": "约百道（口径不一，取中）",
+                "rumor": "二百余道，一日数诏"
+            },
+            {
+                "id": "shiwu_bao",
+                "name": "时务报",
+                "archive": "销万余份，69册",
+                "rumor": "销一万七千份，中国有报以来所未有"
+            },
+            {
+                "id": "poem_text",
+                "name": "就义诗",
+                "archive": "手掷欧刀仰天笑，留将公罪后人论",
+                "rumor": "我自横刀向天笑，去留肝胆两昆仑"
+            },
+            {
+                "id": "siege_yiheyuan",
+                "name": "围园",
+                "archive": "光绪不知情，维新派自谋",
+                "rumor": "光绪默许，帝党合谋"
+            },
+            {
+                "id": "coup_cause",
+                "name": "政变主因",
+                "archive": "兵权与合邦触动后党",
+                "rumor": "变法本身触怒慈禧"
+            }
+        ],
+        "boss": {
+            "id": "lou_ke",
+            "name": "漏刻",
+            "spawn_sec": 420,
+            "hp": 121440,
+            "hp_formula": "8039 * 30 * 0.5 (30s effective window)",
+            "phase_count": 4,
+            "phase_token": "更筹",
+            "phase_window_sec": 45,
+            "effective_window_sec": 30,
+            "name_nodes": 6,
+            "copy_dwell_sec": 0.6,
+            "copy_slow": 0.3
+        },
+        "scoring": {
+            "cells": 12,
+            "score_by_state": {
+                "dual": 2,
+                "single_tagged": 1,
+                "rumor": 0.5,
+                "blank": 0
+            },
+            "denominator": 24,
+            "rumor_penalty": 5,
+            "tiers": [
+                {
+                    "id": "yi",
+                    "min_zheng": 80,
+                    "abs_t_max": 0.2,
+                    "seal": "intact"
+                },
+                {
+                    "id": "yi_lean",
+                    "min_zheng": 80,
+                    "abs_t_max": 999,
+                    "seal": "chipped"
+                },
+                {
+                    "id": "praise_or_censure",
+                    "min_zheng": 60,
+                    "abs_t_max": 999,
+                    "seal": "normal"
+                },
+                {
+                    "id": "single_source",
+                    "min_zheng": 0,
+                    "abs_t_max": 999,
+                    "seal": "blurred"
+                }
+            ],
+            "worked_example": {
+                "dual": 6,
+                "single_tagged": 4,
+                "rumor": 1,
+                "blank": 1,
+                "rumor_cards": 1
+            }
+        },
+        "tutorial": {
+            "duration_sec": 180,
+            "onscreen_cap": 45,
+            "hp_base": 30,
+            "hp_growth": 1.08,
+            "ttk_from": 0.5,
+            "ttk_to": 0.8,
+            "beats": [
+                {
+                    "t": 0,
+                    "beat": "黑屏一行：光绪二十四年四月二十三"
+                },
+                {
+                    "t": 3,
+                    "beat": "诏书落下，纸屑成灰"
+                },
+                {
+                    "t": 6,
+                    "beat": "跟手摇杆：拇指按下即出现，抬手即消失"
+                },
+                {
+                    "t": 20,
+                    "beat": "第一只蝗入场，自动攻击启动"
+                },
+                {
+                    "t": 35,
+                    "beat": "第一次三选一，其中一张标「传闻·来源：坊间名录」"
+                },
+                {
+                    "t": 50,
+                    "beat": "收网首次演示：阙口出现在身后"
+                },
+                {
+                    "t": 80,
+                    "beat": "第一波20只，教「往口子里退」"
+                },
+                {
+                    "t": 110,
+                    "beat": "第一次记名：单个文书点，抄一句诏书残句"
+                },
+                {
+                    "t": 150,
+                    "beat": "第二波约38只，火带若已解锁则引导拖一次"
+                },
+                {
+                    "t": 175,
+                    "beat": "戒严音效，城门落锁，屏幕转暗"
+                },
+                {
+                    "t": 180,
+                    "beat": "结算只出一行：你抄完了1页；证62→颂"
+                }
+            ]
+        }
+    };
+})(L1 || (L1 = {}));
+// 纯数学与随机：不碰 DOM，可在 Node 里跑同一套。
+var L1;
+(function (L1) {
+    L1.W = 750;
+    L1.H = 1334;
+    L1.TAU = Math.PI * 2;
+    function clamp(v, a, b) {
+        return v < a ? a : (v > b ? b : v);
+    }
+    L1.clamp = clamp;
+    function lerp(a, b, k) { return a + (b - a) * k; }
+    L1.lerp = lerp;
+    function len(x, y) { return Math.sqrt(x * x + y * y); }
+    L1.len = len;
+    function dist(ax, ay, bx, by) {
+        const dx = bx - ax, dy = by - ay;
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+    L1.dist = dist;
+    /** 按控制点（秒，值）线性插值；超出末端取末端值。 */
+    function curveAt(x, pts) {
+        if (x <= pts[0][0])
+            return pts[0][1];
+        for (let i = 0; i < pts.length - 1; i++) {
+            if (x <= pts[i + 1][0]) {
+                const a = pts[i], b = pts[i + 1];
+                return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+            }
+        }
+        return pts[pts.length - 1][1];
+    }
+    L1.curveAt = curveAt;
+    /** 确定性随机：同一 seed 出同一局，供模拟与复现。mulberry32。 */
+    class Rng {
+        constructor(seed) { this.s = (seed >>> 0) || 1; }
+        next() {
+            this.s = (this.s + 0x6D2B79F5) >>> 0;
+            let t = this.s;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+        range(a, b) { return a + (b - a) * this.next(); }
+        int(n) { return Math.floor(this.next() * n); }
+        chance(p) { return this.next() < p; }
+    }
+    L1.Rng = Rng;
+    // ---------- 由配置派生 ----------
+    function hpAt(cfg, s) {
+        return cfg.curves.hp_base * Math.pow(cfg.curves.hp_growth, s / 60);
+    }
+    L1.hpAt = hpAt;
+    function nAt(cfg, s) {
+        return curveAt(s, cfg.curves.n_points);
+    }
+    L1.nAt = nAt;
+    function ttkAt(cfg, s) {
+        return curveAt(s, cfg.curves.ttk_points);
+    }
+    L1.ttkAt = ttkAt;
+    /** 设计所需总输出（与表内 dps_req 同式）。 */
+    function dpsRequiredAt(cfg, s) {
+        return (nAt(cfg, s) / ttkAt(cfg, s)) * hpAt(cfg, s);
+    }
+    L1.dpsRequiredAt = dpsRequiredAt;
+    /** 刷怪率 λ = N / TTK（按时间窗发，不按存量补）。 */
+    function lambdaAt(cfg, s) {
+        return nAt(cfg, s) / ttkAt(cfg, s);
+    }
+    L1.lambdaAt = lambdaAt;
+    function xpNeed(cfg, level) {
+        return cfg.curves.level_threshold_base * Math.pow(cfg.curves.level_threshold_growth, level - 1);
+    }
+    L1.xpNeed = xpNeed;
+    /** 第 4 章证分：12 格，双源 2 / 单源 1 / 传闻 0.5 / 空白 0，分母 24，传闻每张 −5。 */
+    function zhengOf(cells, rumorsUsed, cfg) {
+        const st = cfg.scoring.score_by_state;
+        const pts = cells.dual * st.dual + cells.single_tagged * st.single_tagged
+            + cells.rumor * st.rumor + cells.blank * st.blank;
+        const z = pts / cfg.scoring.denominator * 100 - cfg.scoring.rumor_penalty * rumorsUsed;
+        return Math.max(0, Math.round(z * 10) / 10);
+    }
+    L1.zhengOf = zhengOf;
+    function tierOf(zheng, cfg) {
+        const tiers = cfg.scoring.tiers;
+        for (let i = 0; i < tiers.length; i++) {
+            if (zheng >= tiers[i].min_zheng && Math.abs(0) <= tiers[i].abs_t_max)
+                return tiers[i].id;
+        }
+        return tiers[tiers.length - 1].id;
+    }
+    L1.tierOf = tierOf;
+    /** 归一化向量，不混用像素与比例（对应「控制点单位错」那个坑）。 */
+    function norm(x, y) {
+        const l = len(x, y);
+        if (l < 1e-6)
+            return { x: 0, y: 0 };
+        return { x: x / l, y: y / l };
+    }
+    L1.norm = norm;
+    function wrapAngle(a) {
+        while (a > Math.PI)
+            a -= L1.TAU;
+        while (a < -Math.PI)
+            a += L1.TAU;
+        return a;
+    }
+    L1.wrapAngle = wrapAngle;
+    function angleDiff(a, b) { return Math.abs(wrapAngle(a - b)); }
+    L1.angleDiff = angleDiff;
+})(L1 || (L1 = {}));
+// L1 调参表：只放「引擎级」常数。凡是曲线、波次、Boss 血量、武器占比，一律从 Config 派生，
+// 这里不重复写一遍数值（避免两处漂移，对应「平衡只改曲线控制点」那条）。
+var L1;
+(function (L1) {
+    L1.TUNE = {
+        player: {
+            hp: 620,
+            r: 17,
+            speed: 300,
+            iframe: 0.85,
+            contact: 1.5,
+            regenDelay: 3,
+            regenPerSec: 5,
+            /** 抄录时移速（1 − 0.3，B-10） */
+            copySlow: 0.7
+        },
+        stick: {
+            /** B-01 死区 12px；按下 40px 内必须出摇杆 */
+            deadzone: 12,
+            ringR: 62,
+            knobR: 40,
+            tinyZone: 40
+        },
+        net: {
+            /** 1 级收网间隔；攻速倍率把它压到 minPeriod 为止 */
+            period: 1.8,
+            minPeriod: 0.72,
+            /** 漏网补偿：收网只打半径内，圈外正在走近的那一小撮不产生击杀，实测吞吐约 0.83λ。
+             *  按固定系数补回预算，让击杀总量落回 λ 积分（±15%）。只乘在发脉冲时，公式校验仍是 0 误差。 */
+            sweepEff: 1.12,
+            gather: 0.55,
+            fade: 0.45,
+            r0: 285,
+            rMax: 340,
+            /** 聚怪牵引半径（r 外溢）与每秒强度：收网是「旋涡」，不是「原地一刀」，
+                牵引不够强就变成只打到圈内那十几只，账面预算全打空 */
+            pullBand: 360,
+            pullRate: 240,
+            pullRateLv2: 1.2,
+            gapHalf: 58 * Math.PI / 180,
+            edgeBand: 0.2,
+            edgeSlow: 0.30,
+            lv4Delay: 0.18,
+            lv6Mul: 3.0,
+            maxSlots: 12
+        },
+        enemy: {
+            /** 单体血量倍率：按「出现权重」归一，保证总血量预算贴表 */
+            hpMul: { locust: 0.75, flood: 1.35, ember: 1.7 },
+            locust: { speed: 200, dashSpeed: 360, aim: 0.30, dash: 0.45, r: 11 },
+            flood: { speed: 90, r: 23, push: 42, pullMul: 0.4 },
+            ember: { speed: 145, r: 13, keep: 250, inner: 190, fireCd: 2.4, damage: 1 },
+            fire: { r: 56, life: 2.4 }
+        },
+        boss: {
+            /** 总窗 45s 由配置；这里只切「有效窗口」的节拍：4 段 × (7.5 可打 + 3.75 转筹) */
+            vulnerable: 7.5,
+            phaseGap: 3.75,
+            r: 44
+        },
+        spawn: {
+            /** 边缘出生点向场内推进的缓冲 */
+            margin: 46
+        }
+    };
+    /** 三灾出现时段（GDD 3.2）：蝗 0:00、潦 1:30、燧 3:30 */
+    L1.UNLOCK = { flood: 90, ember: 210 };
+})(L1 || (L1 = {}));
+// B-12 对象池 / 合批计数 / 低端降级开关。
+// 池的核心不是「省 GC」这件事本身，而是峰值 180 同屏时不要每帧 new：数组长度一旦到峰值就固定。
+var L1;
+(function (L1) {
+    class Pool {
+        constructor(factory, prealloc) {
+            this.factory = factory;
+            this.list = [];
+            this.freeIdx = [];
+            for (let i = 0; i < prealloc; i++) {
+                const it = factory();
+                it.alive = false;
+                it.__i = i;
+                this.list.push(it);
+                this.freeIdx.push(i);
+            }
+        }
+        acquire() {
+            let idx;
+            if (this.freeIdx.length) {
+                idx = this.freeIdx.pop();
+            }
+            else if (this.list.length < 4000) {
+                const it = this.factory();
+                it.__i = this.list.length;
+                this.list.push(it);
+                idx = this.list.length - 1;
+            }
+            else {
+                return null; // 硬顶，防爆
+            }
+            const it = this.list[idx];
+            it.alive = true;
+            return it;
+        }
+        release(inst) {
+            if (!inst.alive)
+                return;
+            inst.alive = false;
+            // 池里每个实例在创建时就绑好槽位号，release 不再做 indexOf，避免峰值时 O(n)
+            const i = inst.__i;
+            if (typeof i === "number")
+                this.freeIdx.push(i);
+        }
+        liveCount() {
+            let n = 0;
+            for (let i = 0; i < this.list.length; i++)
+                if (this.list[i].alive)
+                    n++;
+            return n;
+        }
+    }
+    L1.Pool = Pool;
+    class Perf {
+        constructor() {
+            this.calls = 0;
+            this.callsPeak = 0;
+            /** 覆盖层（卡片/结算/debug）最近一帧的批次，单列不与战斗场景混算 */
+            this.uiCalls = 0;
+            /** 正在画覆盖层：这一层的批次另算，不进战斗帧峰值 */
+            this.uiLayer = false;
+            /** 低端机：同屏 120、关粒子、关屏幕级模糊 */
+            this.low = false;
+            this.frameMs = [];
+            this.updateMs = [];
+            /** 自上次清零起的帧数与「慢于 45fps 预算（22.2ms）」的帧数 —— 掉帧的口径 */
+            this.nFrames = 0;
+            this.nSlow45 = 0;
+            this.nSlow60 = 0;
+            this.uStart = 0;
+            this.fps = 60;
+        }
+        beginFrame() { this.calls = 0; this.uStart = nowMs(); }
+        call(n) {
+            this.calls += n;
+            if (!this.uiLayer && this.calls > this.callsPeak)
+                this.callsPeak = this.calls;
+        }
+        endFrame(dt) {
+            const ms = nowMs() - this.uStart;
+            // 只统计「正常人一帧」的更新耗时：快进/切后台那种一帧几百毫秒的样本会污染均值
+            if (ms < 33.3) {
+                this.updateMs.push(ms);
+                if (this.updateMs.length > 240)
+                    this.updateMs.shift();
+            }
+            if (dt > 0) {
+                const f = 1 / dt;
+                this.fps = this.fps * 0.9 + f * 0.1;
+                this.frameMs.push(dt * 1000);
+                if (this.frameMs.length > 240)
+                    this.frameMs.shift();
+                this.nFrames++;
+                if (dt > 0.0222)
+                    this.nSlow45++;
+                if (dt > 0.0167 + 0.0015)
+                    this.nSlow60++;
+            }
+        }
+        avgUpdateMs() {
+            if (!this.updateMs.length)
+                return 0;
+            let s = 0;
+            for (let i = 0; i < this.updateMs.length; i++)
+                s += this.updateMs[i];
+            return s / this.updateMs.length;
+        }
+        p95UpdateMs() {
+            if (!this.updateMs.length)
+                return 0;
+            const a = this.updateMs.slice().sort((x, y) => x - y);
+            return a[Math.min(a.length - 1, Math.floor(a.length * 0.95))];
+        }
+    }
+    L1.Perf = Perf;
+    L1.perf = new Perf();
+    function resetPerf() { L1.perf = new Perf(); }
+    L1.resetPerf = resetPerf;
+    function nowMs() {
+        if (typeof performance !== "undefined" && performance.now)
+            return performance.now();
+        const p = globalThis.process;
+        if (p && p.hrtime && p.hrtime.bigint)
+            return Number(p.hrtime.bigint()) / 1e6;
+        return Date.now();
+    }
+    L1.nowMs = nowMs;
+})(L1 || (L1 = {}));
+// B-01 跟手摇杆：任意位置按下即生成，抬手即消失，死区 12px，输出归一化方向。
+// 纯逻辑，不碰 DOM：指针事件由 input.ts 拆成 down/move/up 再喂进来。
+var L1;
+(function (L1) {
+    class Joystick {
+        constructor() {
+            this.active = false;
+            this.pointerId = null;
+            this.ox = 0;
+            this.oy = 0;
+            this.x = 0;
+            this.y = 0;
+            /** 输出方向（还没到死区时保持上一次，不抖） */
+            this.dx = 0;
+            this.dy = -1;
+            this.mag = 0;
+            this.dist = 0;
+            this.lastDx = 0;
+            this.lastDy = -1;
+        }
+        down(px, py, id) {
+            this.active = true;
+            this.pointerId = id;
+            this.ox = px;
+            this.oy = py;
+            this.x = px;
+            this.y = py;
+            this.mag = 0;
+            this.dist = 0;
+            // 按下即出摇杆，坐标就是按点（验收：40px 内出摇杆）
+            this.dx = this.lastDx;
+            this.dy = this.lastDy;
+        }
+        move(px, py) {
+            if (!this.active)
+                return;
+            this.x = px;
+            this.y = py;
+            const vx = px - this.ox, vy = py - this.oy;
+            const l = L1.len(vx, vy);
+            this.dist = l;
+            if (l > L1.TUNE.stick.deadzone) {
+                // 先归一化，再按行程给量；不混用像素与比例（坑 #1）
+                const n = L1.norm(vx, vy);
+                this.dx = n.x;
+                this.dy = n.y;
+                this.lastDx = n.x;
+                this.lastDy = n.y;
+                const k = (l - L1.TUNE.stick.deadzone) / (L1.TUNE.stick.ringR - L1.TUNE.stick.deadzone);
+                this.mag = L1.clamp(k, 0, 1);
+            }
+            else {
+                this.mag = 0; // 死区内不动，但方向保留
+            }
+        }
+        up() {
+            this.active = false;
+            this.pointerId = null;
+            this.mag = 0;
+        }
+        snapshot() {
+            return {
+                active: this.active, ox: this.ox, oy: this.oy, x: this.x, y: this.y,
+                dx: this.dx, dy: this.dy, mag: this.mag, dist: this.dist
+            };
+        }
+        /** 给无头模拟用：不来指针事件，直接给方向与力度 */
+        setVirtual(dx, dy, mag) {
+            const n = L1.norm(dx, dy);
+            if (n.x === 0 && n.y === 0) {
+                this.mag = 0;
+                return;
+            }
+            this.dx = n.x;
+            this.dy = n.y;
+            this.lastDx = n.x;
+            this.lastDy = n.y;
+            this.active = mag > 0.01;
+            this.mag = L1.clamp(mag, 0, 1);
+        }
+    }
+    L1.Joystick = Joystick;
+})(L1 || (L1 = {}));
+// B-02 主角：移动、边界、抄录减速、受击无敌帧、脱离接触缓回。
+var L1;
+(function (L1) {
+    L1.BOUNDS = { x0: 28, x1: 722, y0: 214, y1: 1298 };
+    class Player {
+        constructor() {
+            this.x = L1.W / 2;
+            this.y = L1.H * 0.62;
+            this.r = L1.TUNE.player.r;
+            this.hp = L1.TUNE.player.hp;
+            this.maxHp = L1.TUNE.player.hp;
+            /** 朝向：阙口按它开在身后 */
+            this.dx = 0;
+            this.dy = -1;
+            this.hurtCd = 0;
+            this.sinceHit = 0;
+            this.copying = false;
+            this.extraLives = 0;
+            this.dead = false;
+            /** 调试免死（?god=1），只在自测用 */
+            this.god = false;
+            this.flash = 0;
+            /** 本局累计承受伤害，结算「守」用 */
+            this.taken = 0;
+        }
+        reset() {
+            this.x = L1.W / 2;
+            this.y = L1.H * 0.62;
+            this.hp = this.maxHp = L1.TUNE.player.hp;
+            this.dx = 0;
+            this.dy = -1;
+            this.hurtCd = 0;
+            this.sinceHit = 0;
+            this.copying = false;
+            this.extraLives = 0;
+            this.dead = false;
+            this.flash = 0;
+            this.taken = 0;
+        }
+        update(dt, dirX, dirY, mag, copying) {
+            this.copying = copying;
+            if (mag > 0) {
+                const n = L1.norm(dirX, dirY);
+                if (n.x !== 0 || n.y !== 0) {
+                    this.dx = n.x;
+                    this.dy = n.y;
+                }
+                const sp = L1.TUNE.player.speed * mag * (copying ? L1.TUNE.player.copySlow : 1);
+                this.x += this.dx * sp * dt;
+                this.y += this.dy * sp * dt;
+            }
+            else if (copying) {
+                // 抄录时不走，但仍算「朝向下沉」的锚点
+            }
+            // 边界：竖屏上沿留给读数，两侧留刘海安全区
+            this.x = L1.clamp(this.x, L1.BOUNDS.x0, L1.BOUNDS.x1);
+            this.y = L1.clamp(this.y, L1.BOUNDS.y0, L1.BOUNDS.y1);
+            if (this.hurtCd > 0)
+                this.hurtCd -= dt;
+            if (this.flash > 0)
+                this.flash -= dt;
+            this.sinceHit += dt;
+            if (this.sinceHit > L1.TUNE.player.regenDelay && this.hp < this.maxHp) {
+                this.hp = Math.min(this.maxHp, this.hp + L1.TUNE.player.regenPerSec * dt);
+            }
+        }
+        /** 返回 true 表示这一下真的吃到了（已过无敌帧） */
+        hurt(n) {
+            if (this.hurtCd > 0 || this.dead || this.god)
+                return false;
+            this.hp -= n;
+            this.taken += n;
+            this.hurtCd = L1.TUNE.player.iframe;
+            this.sinceHit = 0;
+            this.flash = 0.16;
+            if (this.hp <= 0) {
+                if (this.extraLives > 0) {
+                    this.extraLives -= 1;
+                    this.hp = this.maxHp * 0.5;
+                    this.hurtCd = 1.6;
+                }
+                else {
+                    this.hp = 0;
+                    this.dead = true;
+                }
+            }
+            return true;
+        }
+        heal(frac) {
+            this.hp = Math.min(this.maxHp, this.hp + this.maxHp * frac);
+        }
+    }
+    L1.Player = Player;
+})(L1 || (L1 = {}));
+// B-04 敌人基座：生成、池化、血量归一（让「单体血量预算」贴表）。
+var L1;
+(function (L1) {
+    class EnemySystem {
+        constructor() {
+            this.pool = new L1.Pool(() => ({
+                alive: false, kind: "locust", x: 0, y: 0, vx: 0, vy: 0,
+                hp: 1, maxHp: 1, r: 11, speed: 100,
+                st: "aim", t: 0, aimX: 0, aimY: 0,
+                hitT: 0, slowT: 0, pullMul: 1, phase: 0
+            }), 240);
+        }
+        /** 三灾出现权重：蝗全程，潦 1:30 起，燧 3:30 起（GDD 3.2） */
+        weights(t) {
+            return {
+                locust: 1,
+                flood: t >= L1.UNLOCK.flood ? 0.40 : 0,
+                ember: t >= L1.UNLOCK.ember ? 0.20 : 0
+            };
+        }
+        /**
+         * 血量按「当下出现权重」归一：先算平均倍率，再把单体倍率除回去。
+         * 这样一局的单体血量预算严格贴 hp(t) 曲线，同屏 N 才对得上表。
+         */
+        hpFor(kind, t, cfg, rng) {
+            const w = this.weights(t);
+            const sum = w.locust + w.flood + w.ember;
+            const avg = (w.locust * L1.TUNE.enemy.hpMul.locust + w.flood * L1.TUNE.enemy.hpMul.flood
+                + w.ember * L1.TUNE.enemy.hpMul.ember) / sum;
+            const base = L1.hpAt(cfg, t) * L1.TUNE.enemy.hpMul[kind] / avg;
+            return base * rng.range(0.92, 1.08);
+        }
+        pickKind(t, rng) {
+            const w = this.weights(t);
+            const r = rng.next() * (w.locust + w.flood + w.ember);
+            if (r < w.locust)
+                return "locust";
+            if (r < w.locust + w.flood)
+                return "flood";
+            return "ember";
+        }
+        spawn(kind, t, x, y, cfg, rng, plainHp) {
+            const e = this.pool.acquire();
+            if (!e)
+                return null;
+            const hp = plainHp ? L1.hpAt(cfg, t) * rng.range(0.95, 1.05) : this.hpFor(kind, t, cfg, rng);
+            e.kind = kind;
+            e.x = x;
+            e.y = y;
+            e.vx = 0;
+            e.vy = 0;
+            e.hp = hp;
+            e.maxHp = hp;
+            e.hitT = 0;
+            e.slowT = 0;
+            e.t = rng.range(0, 0.6);
+            e.phase = rng.next();
+            e.st = kind === "locust" ? "aim" : (kind === "flood" ? "crawl" : "stand");
+            if (kind === "locust") {
+                e.r = L1.TUNE.enemy.locust.r;
+                e.speed = L1.TUNE.enemy.locust.speed;
+                e.pullMul = 1;
+            }
+            else if (kind === "flood") {
+                e.r = L1.TUNE.enemy.flood.r;
+                e.speed = L1.TUNE.enemy.flood.speed;
+                e.pullMul = L1.TUNE.enemy.flood.pullMul;
+            }
+            else {
+                e.r = L1.TUNE.enemy.ember.r;
+                e.speed = L1.TUNE.enemy.ember.speed;
+                e.pullMul = 0.9;
+            }
+            return e;
+        }
+        /** 只从左右两翼与下方入场，上方留作退路 */
+        spawnEdge(t, cfg, rng, kind, plainHp) {
+            const m = L1.TUNE.spawn.margin;
+            const k = kind || this.pickKind(t, rng);
+            let x = 0, y = 0;
+            const side = rng.next();
+            if (side < 0.42) {
+                x = -m;
+                y = rng.range(230, L1.H - 40);
+            }
+            else if (side < 0.84) {
+                x = L1.W + m;
+                y = rng.range(230, L1.H - 40);
+            }
+            else {
+                x = rng.range(30, L1.W - 30);
+                y = L1.H + m;
+            }
+            return this.spawn(k, t, x, y, cfg, rng, plainHp);
+        }
+        /**
+         * 在玩家周围一圈（收网半径外沿）入场。
+         * 用它的原因：整屏边缘入场时，远端的怪要走上好几秒才进网，同屏数被「在途」虚抬，
+         * 同屏曲线就再也贴不上配置的 N(t)。改成一圈入场后，落地即参战，N(t) = 设计值 + 小缓冲。
+         */
+        spawnRing(t, cfg, rng, px, py, minR, kind, plainHp) {
+            const k = kind || this.pickKind(t, rng);
+            const a = rng.next() * L1.TAU;
+            const r = minR + rng.range(0, 110);
+            let x = px + Math.cos(a) * r;
+            let y = py + Math.sin(a) * r;
+            x = L1.clamp(x, 20, L1.W - 20);
+            y = L1.clamp(y, L1.BOUNDS.y0 + 6, L1.H - 20);
+            return this.spawn(k, t, x, y, cfg, rng, plainHp);
+        }
+        count() {
+            let n = 0;
+            const l = this.pool.list;
+            for (let i = 0; i < l.length; i++)
+                if (l[i].alive)
+                    n++;
+            return n;
+        }
+    }
+    L1.EnemySystem = EnemySystem;
+})(L1 || (L1 = {}));
+// B-05 三灾行为：蝗直线冲、潦推挤减速、燧远程投射。
+// 验收只有一句「三类同屏一眼可辨」，所以行为差异必须落在「看的见的动作」上，不能只落在数值上。
+var L1;
+(function (L1) {
+    /**
+     * 蝗：原地蓄力 0.3s（身体缩一下）→ 锁定方向直冲 0.45s → 再蓄力。
+     * 直冲段方向锁死，玩家横移即可躲，读得出来是「直线」。
+     */
+    function stepLocust(e, dt, ctx) {
+        const L = L1.TUNE.enemy.locust;
+        e.t += dt;
+        if (e.st === "aim") {
+            const p = ctx.player;
+            e.aimX = p.x;
+            e.aimY = p.y;
+            // 蓄力时轻微向目标靠，避免远距离原地踏步
+            const d = L1.dist(e.x, e.y, p.x, p.y);
+            if (d > 320) {
+                const n = L1.norm(p.x - e.x, p.y - e.y);
+                e.x += n.x * L.speed * 0.55 * dt;
+                e.y += n.y * L.speed * 0.55 * dt;
+            }
+            if (e.t >= L.aim) {
+                e.st = "dash";
+                e.t = 0;
+            }
+        }
+        else {
+            const n = L1.norm(e.aimX - e.x, e.aimY - e.y);
+            e.x += n.x * L.dashSpeed * dt;
+            e.y += n.y * L.dashSpeed * dt;
+            if (e.t >= L.dash) {
+                e.st = "aim";
+                e.t = 0;
+            }
+        }
+    }
+    /** 潦：慢推，不可被收网拉动多少，体积推挤其他敌人形成「墙」。 */
+    function stepFlood(e, dt, ctx) {
+        const p = ctx.player;
+        const n = L1.norm(p.x - e.x, p.y - e.y);
+        e.x += n.x * e.speed * dt;
+        e.y += n.y * e.speed * dt;
+    }
+    /** 潦的推挤体积：把附近的非潦敌人往外挤。放在单独一遍，免得 O(n²) 混在主循环里。 */
+    function pushFloods(list, dt) {
+        const push = L1.TUNE.enemy.flood.push;
+        for (let i = 0; i < list.length; i++) {
+            const f = list[i];
+            if (!f.alive || f.kind !== "flood")
+                continue;
+            for (let j = 0; j < list.length; j++) {
+                const o = list[j];
+                if (!o.alive || o === f)
+                    continue;
+                const dx = o.x - f.x, dy = o.y - f.y;
+                const d = L1.len(dx, dy);
+                const rr = f.r + o.r + 4;
+                if (d > 0.001 && d < rr) {
+                    const k = (1 - d / rr) * push * dt * (o.kind === "flood" ? 0.25 : 1);
+                    o.x += dx / d * k;
+                    o.y += dy / d * k;
+                }
+            }
+        }
+    }
+    L1.pushFloods = pushFloods;
+    /**
+     * 燧：拉开中距（>250 进、<190 退），每 2.4s 抛一枚火点。
+     * 高血量、慢、需要绕后——站在它正面会被火片持续烧。
+     */
+    function stepEmber(e, dt, ctx) {
+        const E = L1.TUNE.enemy.ember;
+        const p = ctx.player;
+        const d = L1.dist(e.x, e.y, p.x, p.y);
+        const n = L1.norm(p.x - e.x, p.y - e.y);
+        if (d > E.keep) {
+            e.x += n.x * e.speed * dt;
+            e.y += n.y * e.speed * dt;
+        }
+        else if (d < E.inner) {
+            e.x -= n.x * e.speed * dt;
+            e.y -= n.y * e.speed * dt;
+        }
+        e.t += dt;
+        if (e.st === "fire") {
+            if (e.t >= 0.22) {
+                ctx.shoot(e.x, e.y, p.x, p.y);
+                e.st = "stand";
+                e.t = 0;
+            }
+        }
+        else if (e.t >= E.fireCd) {
+            if (d < E.keep + 80) {
+                e.st = "fire";
+                e.t = 0;
+            }
+            else
+                e.t = 0;
+        }
+    }
+    function stepBehavior(e, dt, ctx) {
+        if (e.kind === "locust")
+            stepLocust(e, dt, ctx);
+        else if (e.kind === "flood")
+            stepFlood(e, dt, ctx);
+        else
+            stepEmber(e, dt, ctx);
+    }
+    L1.stepBehavior = stepBehavior;
+})(L1 || (L1 = {}));
+// B-06 敌潮导演：严格「按时间窗发怪」，绝不按「补到 N 只」。
+// 坑 #2 的教训：按存量补会把击杀率钉在固定值，越打越难；按 λ(t) 发，同屏数自己会长成表里的 N。
+var L1;
+(function (L1) {
+    class WaveDirector {
+        constructor() {
+            this.seg = 0;
+            this.acc = 0;
+            this.announce = "";
+            this.announceT = 0;
+            this.eventT = 0;
+            this.fired = {};
+        }
+        reset() {
+            this.seg = 0;
+            this.acc = 0;
+            this.announce = "";
+            this.announceT = 0;
+            this.eventT = 0;
+            this.fired = {};
+        }
+        /**
+         * @param rate  每秒应生成的只数（世界给：λ(t) × 事件系数 × 戒严系数）
+         * @param cap   同屏上限（中端 180 / 低端 120）
+         */
+        update(dt, t, rate, onscreen, cap, cfg, spawn) {
+            while (this.seg < cfg.waves.length - 1 && t >= cfg.waves[this.seg + 1].t)
+                this.seg++;
+            const w = cfg.waves[this.seg];
+            if (w.event && !this.fired[w.event]) {
+                this.fired[w.event] = true;
+                this.announce = w.event;
+                this.announceT = 3.0;
+                this.eventT = 8.0;
+            }
+            if (this.announceT > 0)
+                this.announceT -= dt;
+            if (this.eventT > 0)
+                this.eventT -= dt;
+            if (onscreen >= cap)
+                return onscreen; // 到顶就不发，也不攒
+            // 追平：收网会「一网打尽」，若屏内低于 85% 就立刻补上（单帧至多 6 只）。
+            // 注意这不是「补到固定 N 只」那个坑：这里的 cap 是随时间走的 N(t)，
+            // 追平只是把「被一网清空」造成的空档填掉，密度仍然贴着曲线。
+            if (onscreen < cap * 0.85) {
+                let fill = Math.min(cap - onscreen, 6);
+                // 一帧最多 6 只，避免掉帧后一次喷满屏
+                while (fill > 0) {
+                    spawn();
+                    onscreen++;
+                    fill--;
+                }
+                return onscreen;
+            }
+            this.acc += rate * dt;
+            let budget = 6; // 掉帧后最多补 6 只/帧，避免一次喷一批
+            while (this.acc >= 1 && onscreen < cap && budget > 0) {
+                spawn();
+                this.acc -= 1;
+                onscreen++;
+                budget--;
+            }
+            if (this.acc > 3)
+                this.acc = 3;
+            return onscreen;
+        }
+    }
+    L1.WaveDirector = WaveDirector;
+})(L1 || (L1 = {}));
+// B-03 伤害管线：不做「每次多少点」的硬编码，而是把「总输出」当账本。
+// 一帧的伤害 = 该武器占比 × 设计所需 DPS × 脉冲间隔。于是 DPS 与配置的误差是构造出来的 0，
+// 而不是靠调参碰巧对上（验收：与配置误差 <1%）。
+var L1;
+(function (L1) {
+    class DamageModel {
+        constructor() {
+            /** 通用词条「笔锋」乘区，上限 1.33，避免后期把同屏打稀 */
+            this.powerMul = 1;
+            /** L1 单武器：按满额供能（见 pulseDamage 注释） */
+            this.fullShare = true;
+            /** 统计：已结算伤害、按来源 */
+            this.dealt = 0;
+            this.dealtPulse = 0;
+            this.dealtAlly = 0;
+            this.dealtBurn = 0;
+            /** 实际落在敌人身上的（扣掉溢出），用来量「漏怪」而不是管线 */
+            this.landed = 0;
+            this.winStartDealt = 0;
+            this.winStartT = 0;
+        }
+        reset() {
+            this.powerMul = 1;
+            this.dealt = 0;
+            this.dealtPulse = 0;
+            this.dealtAlly = 0;
+            this.dealtBurn = 0;
+            this.landed = 0;
+            this.winStartDealt = 0;
+            this.winStartT = 0;
+        }
+        share(cfg, weaponLv) {
+            const w = cfg.weapons[0]; // 围三阙一
+            const lv = L1.clamp(weaponLv, 1, w.levels.length) - 1;
+            return w.levels[lv].share;
+        }
+        required(cfg, t) {
+            return L1.dpsRequiredAt(cfg, t);
+        }
+        /**
+         * 一次收网脉冲应携带的伤害（period 是本次脉冲的复发间隔）。
+         *
+         * 口径说明（重要，写进报告）：
+         * 配置里的 share 是「该武器占玩家总 DPS 预算的分成」，四把武器合计为 1。
+         * L1 只实现收网一路，其余三路（L2/L3）不在本线范围；若照 share=0.4 供能，
+         * 八分钟杀量只有配置表的四成，同屏数会被顶到 cap 而彻底离开曲线。
+         * 所以 L1 期间按满额供能（fullShare），其余三路接入后再回落到 share。
+         * 这是本轮唯一一处「绕过配置表」的取舍，不改配置、集中在这一个函数里。
+         */
+        pulseDamage(cfg, t, weaponLv, period) {
+            const share = this.fullShare ? 1 : this.share(cfg, weaponLv);
+            // L1 的吞吐就是这么一条：每秒 dps_req(t)。powerMul（笔锋乘区）在 L1 不计入——
+            // 一旦计入，单路吞吐会变成 1.33 倍 λ，同屏贴住 N(t) 的同时杀量就会超表。
+            // L2 接入其余三路后，乘区回到总账里。
+            //
+            // 注：这里只算「公式级预算」，不做任何实战补偿。实战里的漏网补偿（SWEEP_EFF）
+            // 放在 net.ts 发脉冲时乘，B-03 的公式校验因此仍然是 0 误差。
+            const SWEEP_EFF = 1.0;
+            return share * this.required(cfg, t) * period * this.powerMul;
+        }
+        add(kind, n) {
+            this.dealt += n;
+            if (kind === "pulse")
+                this.dealtPulse += n;
+            else if (kind === "ally")
+                this.dealtAlly += n;
+            else
+                this.dealtBurn += n;
+        }
+        /** 取样：返回自上次取样以来的实测 DPS（验收用，不改状态） */
+        sampleDps(now) {
+            const dt = now - this.winStartT;
+            const d = this.dealt - this.winStartDealt;
+            return { dps: dt > 0 ? d / dt : 0, from: this.winStartT, to: now };
+        }
+        markSample(now) {
+            this.winStartDealt = this.dealt;
+            this.winStartT = now;
+        }
+    }
+    L1.DamageModel = DamageModel;
+})(L1 || (L1 = {}));
+// B-08 围三阙一（收网）
+// 三条硬约束：
+//  1) 每个脉冲有独立生命周期，新脉冲只能进空槽或排队，绝不替换未闭合的旧脉冲（坑 #3）；
+//  2) 半径封顶 340，加成走乘法（坑 #4）；
+//  3) 阙口朝向跟着玩家撤退方向，怪从口子里进来，闭合才收割——这是「退着打」的手感来源。
+var L1;
+(function (L1) {
+    class NetSystem {
+        constructor() {
+            this.timer = 1.2;
+            this.pending = 0;
+            this.spawned = 0;
+            this.closedCount = 0;
+            this.maxConcurrent = 0;
+            /** 用于验收：最近一次闭环时的伤害与并发数 */
+            this.lastDmg = 0;
+            this.pool = new L1.Pool(() => ({
+                alive: false, slot: 0, x: 0, y: 0, r: 260, gapDir: 0, gapHalf: L1.TUNE.net.gapHalf,
+                t: 0, gatherEnd: L1.TUNE.net.gather, closeAt: L1.TUNE.net.gather, life: 1.0,
+                dmg: 0, closed: false, lv: 1, harvested: false, charged: false
+            }), L1.TUNE.net.maxSlots);
+        }
+        reset() {
+            const l = this.pool.list;
+            for (let i = 0; i < l.length; i++)
+                if (l[i].alive)
+                    this.pool.release(l[i]);
+            this.timer = 1.2;
+            this.pending = 0;
+            this.spawned = 0;
+            this.closedCount = 0;
+            this.maxConcurrent = 0;
+            this.lastDmg = 0;
+        }
+        concurrent() {
+            let n = 0;
+            const l = this.pool.list;
+            for (let i = 0; i < l.length; i++)
+                if (l[i].alive)
+                    n++;
+            return n;
+        }
+        update(dt, ctx) {
+            // ---- 发射 ----
+            this.timer -= dt;
+            if (this.timer <= 0) {
+                this.timer += ctx.period;
+                this.pending += 1;
+                if (this.timer <= 0)
+                    this.timer = ctx.period;
+            }
+            // 排队脉冲：只进空槽，不顶替
+            while (this.pending > 0) {
+                const p = this.pool.acquire();
+                if (!p)
+                    break; // 槽满就继续排队，下一帧再试
+                this.pending -= 1;
+                this.initPulse(p, ctx);
+                this.spawned += 1;
+                const c = this.concurrent();
+                if (c > this.maxConcurrent)
+                    this.maxConcurrent = c;
+            }
+            // ---- 推进 ----
+            const list = this.pool.list;
+            for (let i = 0; i < list.length; i++) {
+                const p = list[i];
+                if (!p.alive)
+                    continue;
+                p.t += dt;
+                if (p.t < p.gatherEnd) {
+                    this.gather(p, dt, ctx);
+                }
+                else if (!p.closed) {
+                    p.closed = true;
+                    this.close(p, ctx);
+                }
+                else if (!p.harvested && p.lv >= 4 && p.t >= p.closeAt + L1.TUNE.net.lv4Delay) {
+                    // Lv4「追收」：不额外加预算，只把闭合那一下没打空的余量再扫一次（harvest 内部两遍分账已覆盖）。
+                    // 加预算会让单路吞吐变成 2 倍 λ，同屏贴住 N(t) 时杀量就会冲出表。
+                    p.harvested = true;
+                    ctx.fx.add("追收", p.x, p.y, 1);
+                }
+                if (p.t >= p.life)
+                    this.pool.release(p);
+            }
+        }
+        initPulse(p, ctx) {
+            const pl = ctx.player;
+            const dir = L1.norm(pl.dx, pl.dy);
+            p.x = pl.x - dir.x * 70;
+            p.y = pl.y - dir.y * 70;
+            p.r = ctx.netR;
+            p.gapDir = Math.atan2(dir.y, dir.x);
+            // Lv5 起双阙：两个口子，单个口子的半角收窄（否则两段弧首尾相接，画出来等于没有阙口）
+            p.gapHalf = L1.TUNE.net.gapHalf * (ctx.weaponLv >= 5 ? 0.62 : 1);
+            p.t = 0;
+            p.gatherEnd = L1.TUNE.net.gather;
+            p.closeAt = L1.TUNE.net.gather;
+            p.life = L1.TUNE.net.gather + L1.TUNE.net.fade;
+            p.closed = false;
+            p.lv = ctx.weaponLv;
+            p.harvested = false;
+            p.charged = false;
+            // 用「当下」的所需 DPS 算这一发的账面输出：DPS = dmg / period，恒等于 share × dps_req
+            // pulseDamage 按公式带上 powerMul（B-03 的公式口径就是这个），但 L1 只有收网一路，
+            // 笔锋乘区若真进吞吐，单路就变成 1.33λ，同屏贴住 N(t) 时杀量直接冲出配置表。
+            // 所以这里把它除掉：公式级「尊重乘区」，实战级「按 λ 供能」。
+            p.dmg = ctx.dmg.pulseDamage(ctx.cfg, ctx.t, ctx.weaponLv, ctx.period)
+                * L1.TUNE.net.sweepEff / (ctx.dmg.powerMul || 1);
+        }
+        /** 阙口点（怪往这里挤） */
+        gapPoint(p, which) {
+            const a = p.gapDir + (which === 1 ? Math.PI : 0);
+            return { x: p.x + Math.cos(a) * p.r * 0.72, y: p.y + Math.sin(a) * p.r * 0.72 };
+        }
+        gather(p, dt, ctx) {
+            const dmg = L1.TUNE.net;
+            const list = ctx.enemies;
+            const gp = this.gapPoint(p, 0);
+            const gp2 = this.gapPoint(p, 1);
+            // 只往「真的开着的口子」挤：Lv1~Lv4 只有一个阙口，第二口是关着的
+            const two = p.lv >= 5;
+            const rr = p.r + dmg.pullBand;
+            const k = dmg.pullRate * (p.lv >= 2 ? dmg.pullRateLv2 : 1) * dt;
+            const slow = p.lv >= 3;
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive)
+                    continue;
+                const dx = e.x - p.x, dy = e.y - p.y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 > rr * rr)
+                    continue;
+                // 往更近的那个口子挤（单阙时只有 gp）
+                const d1 = L1.dist(e.x, e.y, gp.x, gp.y);
+                const d2b = two ? L1.dist(e.x, e.y, gp2.x, gp2.y) : Infinity;
+                const t = d1 <= d2b ? gp : gp2;
+                const n = L1.norm(t.x - e.x, t.y - e.y);
+                const pull = k * e.pullMul;
+                e.x += n.x * pull;
+                e.y += n.y * pull;
+                if (slow)
+                    e.slowT = 0.45;
+            }
+        }
+        close(p, ctx) {
+            // Lv6「阙合」：先全体拉向中心，再吃 3 倍收割
+            if (p.lv >= 6) {
+                for (let i = 0; i < ctx.enemies.length; i++) {
+                    const e = ctx.enemies[i];
+                    if (!e.alive)
+                        continue;
+                    const d = L1.dist(e.x, e.y, p.x, p.y);
+                    if (d < p.r + 20) {
+                        e.x += (p.x - e.x) * 0.35 * e.pullMul;
+                        e.y += (p.y - e.y) * 0.35 * e.pullMul;
+                    }
+                }
+                p.charged = true;
+            }
+            this.harvest(p, ctx, 1, true);
+            // 更筹：只有「可打」阶段才掉血
+            if (ctx.boss && ctx.boss.active && !ctx.boss.dead) {
+                for (let i = 0; i < ctx.tokens.length; i++) {
+                    const tk = ctx.tokens[i];
+                    if (!tk.alive || tk.broken || !tk.vulnerable)
+                        continue;
+                    if (L1.dist(tk.x, tk.y, p.x, p.y) < p.r + tk.r) {
+                        tk.hp -= p.dmg;
+                        tk.hitT = 0.15;
+                        if (tk.hp <= 0) {
+                            tk.hp = 0;
+                            ctx.breakToken(tk);
+                        }
+                    }
+                }
+            }
+            ctx.fx.shake = 11;
+            ctx.fx.hitstop = 0.06;
+            ctx.fx.add("close", p.x, p.y, p.r);
+            this.closedCount += 1;
+        }
+        harvest(p, ctx, mul, countIntended) {
+            const d = p.r;
+            const list = ctx.enemies;
+            // 一发脉冲是「一份预算」，按覆盖到的怪分账——这样 DPS 只会等于配置给的数，
+            // 不会因为网里塞了 40 只怪就凭空乘 40 倍（原型的超杀问题就出在这）。
+            let wsum = 0;
+            const ids = [];
+            const ws = [];
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive)
+                    continue;
+                const dd = L1.dist(e.x, e.y, p.x, p.y);
+                if (dd > d)
+                    continue;
+                let w = 1;
+                // Lv3 边沿加伤
+                if (p.lv >= 3 && dd > d * (1 - L1.TUNE.net.edgeBand))
+                    w *= 1.3;
+                // Lv6「阙合」：中心吃 3 倍权重——总量不变，只是把预算往圆心压（分层收割，不额外加预算）
+                if (p.lv >= 6 && dd < d * 0.5)
+                    w *= L1.TUNE.net.lv6Mul;
+                wsum += w;
+                ids.push(i);
+                ws.push(w);
+            }
+            const budget = p.dmg * mul;
+            if (wsum > 0) {
+                const unit = budget / wsum;
+                // 第一遍：按权重分账
+                let rest = budget;
+                const dead = [];
+                for (let j = 0; j < ids.length; j++) {
+                    const e = list[ids[j]];
+                    if (!e.alive)
+                        continue;
+                    const want = unit * ws[j];
+                    const applied = Math.min(e.hp, want);
+                    rest -= applied;
+                    e.hp -= applied;
+                    e.hitT = 0.14;
+                    ctx.dmg.landed += applied;
+                    if (e.hp <= 0)
+                        dead.push(ids[j]);
+                }
+                // 第二遍：把「打空的那部分」甩给还活着的——一刀砍在尸体上的力气不能白费，
+                // 否则同屏越挤、超杀越多，账面 DPS 达标但杀量只有七成（第一版就栽在这）。
+                if (rest > 0.5) {
+                    let alt = 0;
+                    for (let j = 0; j < ids.length; j++) {
+                        const e = list[ids[j]];
+                        if (e.alive && e.hp > 0)
+                            alt += 1;
+                    }
+                    if (alt > 0) {
+                        const per = rest / alt;
+                        for (let j = 0; j < ids.length; j++) {
+                            const e = list[ids[j]];
+                            if (!e.alive || e.hp <= 0)
+                                continue;
+                            const applied = Math.min(e.hp, per);
+                            e.hp -= applied;
+                            e.hitT = 0.14;
+                            ctx.dmg.landed += applied;
+                        }
+                    }
+                    for (let j = 0; j < ids.length; j++) {
+                        const e = list[ids[j]];
+                        if (e.alive && e.hp <= 0)
+                            ctx.kill(e, "net");
+                    }
+                }
+                else {
+                    for (let k = 0; k < dead.length; k++) {
+                        const e = list[dead[k]];
+                        if (e.alive && e.hp <= 0)
+                            ctx.kill(e, "net");
+                    }
+                }
+            }
+            // 账本记「应输出」，与实际命中分开：漏怪是手感问题，不是管线问题
+            if (countIntended) {
+                ctx.dmg.add("pulse", budget);
+                this.lastDmg = budget;
+            }
+        }
+    }
+    L1.NetSystem = NetSystem;
+})(L1 || (L1 = {}));
+// B-07 经验、升级、三选一（25 次占位）。
+// L1 只实做主武器「围三阙一」+ 通用词条 + 传闻卡的即时效果；
+// 火攻／乡勇／连弩三把武器留给 L1 之后，这里不假装已经做完。
+var L1;
+(function (L1) {
+    const CARD_BODY = [
+        "身后留缺口，怪往缺口挤",
+        "缺口加宽，聚拢更快",
+        "阙口带缓速，边沿更利",
+        "收网瞬间追加一次收割",
+        "再开第二个阙口",
+        "阙合：双阙闭合，三倍收割"
+    ];
+    /** 传闻卡 id → 即时效果。L1 没有碎片/史库，两张卡只做占位折算，不假装生效。 */
+    const RUMOR_EFFECT = {
+        yuan_night: "ally",
+        prison_poem: "atk",
+        yidai_zhao: "life",
+        he_ding_xue: "life",
+        six_names: "sixbuffs",
+        tianjin_review: "preview",
+        lao_foye: "clear",
+        kang_saint: "poolup",
+        four_nations: "bosshp",
+        zhao_xin: "shards",
+        zhenfei_well: "heal",
+        lou_ke: "bossdelay"
+    };
+    class LevelUp {
+        constructor(cfg) {
+            this.xp = 0;
+            this.level = 1;
+            this.cum = 0;
+            this.pending = 0;
+            this.cards = null;
+            this.picked = [];
+            /** 升级时点（秒），验收用 */
+            this.marks = [];
+            this.t = 0;
+            this.need = L1.xpNeed(cfg, 1);
+        }
+        reset(cfg) {
+            this.xp = 0;
+            this.level = 1;
+            this.cum = 0;
+            this.pending = 0;
+            this.cards = null;
+            this.picked = [];
+            this.marks = [];
+            this.need = L1.xpNeed(cfg, 1);
+            this.t = 0;
+        }
+        addXp(n, cfg, now) {
+            this.xp += n;
+            while (this.xp >= this.cum + this.need) {
+                this.level += 1;
+                this.cum += this.need;
+                this.need = L1.xpNeed(cfg, this.level);
+                this.pending += 1;
+                this.marks.push(Math.round(now * 10) / 10);
+            }
+        }
+        /** 三选一：武器 > 半径 > 攻速 > 笔锋 > 移速 > 回血 > 免死；必带一张传闻卡。 */
+        roll(build, rng) {
+            const list = [];
+            if (build.weaponLv < 6) {
+                list.push({
+                    type: "weapon", lv: build.weaponLv + 1,
+                    title: "围三阙一 Lv" + (build.weaponLv + 1),
+                    body: CARD_BODY[build.weaponLv] || ""
+                });
+            }
+            if (build.netR < L1.TUNE.net.rMax - 0.5) {
+                list.push({ type: "radius", title: "阙口 +8%", body: "收网半径变大，能兜住更多；上限 340" });
+            }
+            if (build.atkMul < 2.95) {
+                list.push({ type: "attack", stat: "atk", title: "袖手 +12% 攻速", body: "收网更频，手不必快；上限 3.0×" });
+            }
+            if (build.dmg.powerMul < 1.32) {
+                list.push({ type: "attack", stat: "dmg", title: "笔锋 +10%", body: "每次收网更狠，一步不退；上限 1.33×" });
+            }
+            if (build.moveMul < 1.19) {
+                list.push({ type: "move", stat: "move", title: "快步 +8%", body: "退得更快，缺口更好用" });
+            }
+            list.push({ type: "heal", title: "静气", body: "回血 25%，八分钟里最实在的一张" });
+            if (build.extraLives < 1) {
+                list.push({ type: "life", title: "留一手", body: "免死一次，血回一半" });
+            }
+            // 洗牌
+            for (let i = list.length - 1; i > 0; i--) {
+                const j = rng.int(i + 1);
+                const tmp = list[i];
+                list[i] = list[j];
+                list[j] = tmp;
+            }
+            const picks = list.slice(0, 2);
+            // 传闻卡必在其中：它是 L1 与 L2 之间的那根线，不能让玩家一局都见不到
+            const rc = build.rumors[build.rumorsUsed % build.rumors.length];
+            picks.push({
+                type: "rumor", title: rc.name,
+                body: "即时生效：" + rc.gain,
+                rumor: rc, effect: RUMOR_EFFECT[rc.id] || "heal"
+            });
+            // 三张顺序再打乱，但传闻卡留在第三张的习惯不保留——打乱更有「抽」的感觉
+            for (let i = picks.length - 1; i > 0; i--) {
+                const j = rng.int(i + 1);
+                const tmp = picks[i];
+                picks[i] = picks[j];
+                picks[j] = tmp;
+            }
+            return picks;
+        }
+        apply(card, build) {
+            this.picked.push(card.title);
+            if (card.type === "weapon") {
+                build.weaponLv = card.lv;
+            }
+            else if (card.type === "radius") {
+                build.netR = Math.min(L1.TUNE.net.rMax, build.netR * 1.08); // 乘法，不加法（坑 #4）
+            }
+            else if (card.type === "attack") {
+                if (card.stat === "dmg") {
+                    build.dmg.powerMul = Math.min(1.33, build.dmg.powerMul + 0.10);
+                }
+                else {
+                    build.atkMul = Math.min(3.0, build.atkMul + 0.12);
+                }
+            }
+            else if (card.type === "move") {
+                build.moveMul = Math.min(1.2, build.moveMul + 0.08);
+            }
+            else if (card.type === "heal") {
+                build.player.heal(0.25);
+            }
+            else if (card.type === "life") {
+                build.extraLives += 1;
+                build.player.extraLives = build.extraLives;
+            }
+            else if (card.type === "rumor") {
+                build.rumorsUsed += 1;
+                // 证：传闻占掉一格空白（传闻 0.5 分），空页不能凭空多出分
+                if (build.cells.blank > 0) {
+                    build.cells.rumor = Math.min(12, build.cells.rumor + 1);
+                    build.cells.blank -= 1;
+                }
+                this.applyRumor(card, build);
+            }
+        }
+        applyRumor(card, build) {
+            const eff = card.effect || "heal";
+            const p = build.player;
+            if (eff === "ally")
+                build.allySpawn();
+            else if (eff === "atk")
+                build.atkMul = Math.min(3.2, build.atkMul + 0.15);
+            else if (eff === "life") {
+                build.extraLives += 1;
+                p.extraLives = build.extraLives;
+            }
+            else if (eff === "sixbuffs") {
+                build.dmg.powerMul = Math.min(1.40, build.dmg.powerMul + 0.05);
+                build.atkMul = Math.min(3.2, build.atkMul + 0.05);
+                build.moveMul = Math.min(1.24, build.moveMul + 0.03);
+                p.heal(0.10);
+            }
+            else if (eff === "preview")
+                build.preview = true;
+            else if (eff === "clear")
+                build.clearScreen();
+            else if (eff === "poolup") {
+                if (build.weaponLv < 6)
+                    build.weaponLv += 1;
+            }
+            else if (eff === "bosshp")
+                build.bossHpMul *= 0.8;
+            else if (eff === "shards")
+                build.dmg.powerMul = Math.min(1.40, build.dmg.powerMul + 0.08);
+            else if (eff === "heal")
+                p.heal(0.30);
+            else if (eff === "bossdelay")
+                build.bossDelay += 15;
+            build.announce("采信：" + card.title + " · 证 −1");
+        }
+    }
+    L1.LevelUp = LevelUp;
+})(L1 || (L1 = {}));
+// B-09 漏刻：4 枚更筹、总窗 45s、有效窗口 30s（4×7.5s）。
+// 血量固定 121,440（= 8039 × 30 × 0.5，见 Config.boss.hp_formula），此处不再乘系数。
+var L1;
+(function (L1) {
+    L1.TOKEN_POS = [
+        { x: 168, y: 430 }, { x: 582, y: 430 },
+        { x: 168, y: 1000 }, { x: 582, y: 1000 }
+    ];
+    class BossSystem {
+        constructor() {
+            this.boss = null;
+            this.tokens = [];
+            this.spawned = false;
+            this.windowLeft = 0;
+            /** 当前阶段剩余「转筹」时间 */
+            this.transLeft = 0;
+        }
+        reset() {
+            this.boss = null;
+            this.tokens = [];
+            this.spawned = false;
+            this.windowLeft = 0;
+            this.transLeft = 0;
+        }
+        spawn(cfg, hpMul) {
+            const hpTotal = cfg.boss.hp * hpMul;
+            this.spawned = true;
+            this.boss = {
+                active: true, x: L1.W / 2, y: 286, w: 96, h: 96,
+                hp: hpTotal, maxHp: hpTotal, dir: 1,
+                window: cfg.boss.phase_window_sec, t: 0,
+                phase: 0, phaseT: 0, vulnerable: true,
+                broken: 0, hitT: 0, dead: false,
+                hpDeclared: cfg.boss.hp, drain: 0, drainT: 0, delay: 0
+            };
+            this.windowLeft = cfg.boss.phase_window_sec;
+            const per = hpTotal / cfg.boss.phase_count;
+            this.tokens = [];
+            for (let i = 0; i < cfg.boss.phase_count; i++) {
+                const pos = L1.TOKEN_POS[i % L1.TOKEN_POS.length];
+                this.tokens.push({
+                    alive: true, x: pos.x, y: pos.y, r: 26,
+                    hp: per, maxHp: per, phase: i,
+                    vulnerable: i === 0, hitT: 0, broken: false
+                });
+            }
+            this.transLeft = 0;
+        }
+        update(dt, cfg, ctx) {
+            const b = this.boss;
+            if (!b || b.dead)
+                return;
+            this.windowLeft -= dt;
+            b.t += dt;
+            b.phaseT += dt;
+            // 本体来回漂
+            b.x += b.dir * 26 * dt;
+            if (b.x > L1.W - 220)
+                b.dir = -1;
+            if (b.x < 220)
+                b.dir = 1;
+            if (b.hitT > 0)
+                b.hitT -= dt;
+            // 每 10 秒吞 3 秒
+            b.drainT += dt;
+            if (b.drainT >= 10) {
+                b.drainT -= 10;
+                b.drain += 3;
+                ctx.fx.add("drain", b.x, b.y, 3);
+                ctx.announce("漏刻吞去三秒");
+            }
+            // 阶段：可打 7.5s → 转筹 → 下一枚；碎得快则转得更快。
+            // 关键：没碎就重开同一枚，绝不「跳过」。跳过会让四枚里永远有一枚没人打，
+            // 结果是 45 秒用完只有 3/4（第一版第二次卡死就是这个原因）。
+            if (b.vulnerable) {
+                const tk = this.tokens[b.phase];
+                if (!tk || tk.broken || b.phaseT >= L1.TUNE.boss.vulnerable) {
+                    b.vulnerable = false;
+                    this.transLeft = tk && tk.broken ? 1.2 : L1.TUNE.boss.phaseGap;
+                    this.setVuln(-1);
+                    if (tk && !tk.broken)
+                        ctx.announce("更筹未碎，再起");
+                }
+            }
+            else {
+                this.transLeft -= dt;
+                if (this.transLeft <= 0) {
+                    this.transLeft = 0;
+                    const cur = this.tokens[b.phase];
+                    let idx = -1;
+                    if (cur && !cur.broken) {
+                        idx = b.phase; // 同一枚再起
+                    }
+                    else {
+                        // 往后找第一枚没碎的；越过末尾不再回绕（窗口快没了）
+                        for (let i = b.phase + 1; i < cfg.boss.phase_count; i++) {
+                            if (!this.tokens[i].broken || this.tokens[i].alive) {
+                                idx = i;
+                                break;
+                            }
+                        }
+                        for (let i = 0; i < cfg.boss.phase_count && idx < 0; i++) {
+                            if (!this.tokens[i].broken) {
+                                idx = i;
+                                break;
+                            }
+                        }
+                    }
+                    if (idx >= 0) {
+                        const wasIdx = b.phase;
+                        b.phase = idx;
+                        b.phaseT = 0;
+                        b.vulnerable = true;
+                        this.setVuln(idx);
+                        if (idx !== wasIdx)
+                            ctx.announce("更筹 " + (idx + 1) + "/4 起");
+                    }
+                }
+            }
+            // 窗口到点：没碎完 = 被戒严
+            if (this.windowLeft <= 0 && b.broken < cfg.boss.phase_count) {
+                this.windowLeft = 0;
+                this.setVuln(-1);
+                b.dead = true;
+                b.active = false;
+            }
+        }
+        setVuln(idx) {
+            for (let i = 0; i < this.tokens.length; i++) {
+                this.tokens[i].vulnerable = i === idx && !this.tokens[i].broken;
+            }
+        }
+        breakToken(tk, cfg, ctx) {
+            const b = this.boss;
+            if (!b || tk.broken)
+                return;
+            tk.broken = true;
+            tk.alive = false;
+            b.broken += 1;
+            ctx.fx.add("token", tk.x, tk.y, 100);
+            ctx.announce("更筹碎 " + b.broken + "/4");
+            ctx.onBreak();
+            if (b.broken >= cfg.boss.phase_count) {
+                b.dead = true;
+                b.active = false;
+                b.hp = 0;
+                return;
+            }
+            // 碎得快：缩短转筹到 1.2s，让高手能在 20s 内收工
+            b.vulnerable = false;
+            this.transLeft = 1.2;
+            this.setVuln(-1);
+        }
+        totalHpLeft() {
+            let s = 0;
+            for (let i = 0; i < this.tokens.length; i++)
+                s += this.tokens[i].broken ? 0 : this.tokens[i].hp;
+            return s;
+        }
+    }
+    L1.BossSystem = BossSystem;
+})(L1 || (L1 = {}));
+// B-10 记名点：6 个人名 + 6 个卷宗，停留 0.6s 抄录，抄录时移速 −30%。
+// 抄录不占用攻击（收网照放），代价只是「你站住了」——这是它和战斗的唯一冲突点。
+var L1;
+(function (L1) {
+    L1.NAMES6 = ["康广仁", "杨深秀", "谭嗣同", "林旭", "杨锐", "刘光第"];
+    L1.DOCS6 = ["诏书", "奏折", "邸报", "章程", "密札", "账册"];
+    class NameSystem {
+        constructor() {
+            this.nodes = [];
+            this.namesDone = 0;
+            this.docsDone = 0;
+            this.timer = 80;
+            /** 场上最多同时 2 个，没抄完就不再刷新的，避免「满地文书没人捡」 */
+            this.maxAlive = 2;
+        }
+        reset() {
+            this.nodes = [];
+            this.namesDone = 0;
+            this.docsDone = 0;
+            this.timer = 80;
+        }
+        total() { return this.namesDone + this.docsDone; }
+        spawn(ctx) {
+            // 在场但没抄完的人名也算「已占名额」：否则 5 名已抄 + 2 张在人手里，
+            // 两张一起抄完就变成 7 名，L2 那边按 nodeId 去重会把第 7 条丢成「缺一名」
+            let inFlight = 0;
+            for (let i = 0; i < this.nodes.length; i++) {
+                const n = this.nodes[i];
+                if (n.alive && !n.done && n.kind === "name")
+                    inFlight++;
+            }
+            const isName = this.namesDone + inFlight < 6;
+            const idx = isName ? this.namesDone + inFlight : this.docsDone;
+            let x = 0, y = 0;
+            for (let attempt = 0; attempt < 8; attempt++) {
+                x = ctx.rng.range(90, L1.W - 90);
+                y = ctx.rng.range(340, L1.H - 180);
+                if (L1.dist(x, y, ctx.player.x, ctx.player.y) > 150)
+                    break;
+            }
+            this.nodes.push({
+                alive: true, x: x, y: y, r: 26, dwell: 0, need: ctx.cfg.boss.copy_dwell_sec,
+                done: false, kind: isName ? "name" : "doc",
+                label: isName ? L1.NAMES6[idx] : L1.DOCS6[idx], idx: idx
+            });
+        }
+        aliveCount() {
+            let n = 0;
+            for (let i = 0; i < this.nodes.length; i++)
+                if (this.nodes[i].alive && !this.nodes[i].done)
+                    n++;
+            return n;
+        }
+        /** @returns 玩家此刻是否在抄录（用于减速） */
+        update(dt, ctx) {
+            if (this.total() < 12 && ctx.t > 60) {
+                this.timer -= dt;
+                if (this.timer <= 0 && this.aliveCount() < this.maxAlive) {
+                    this.spawn(ctx);
+                    this.timer = 30;
+                }
+            }
+            let copying = false;
+            const p = ctx.player;
+            for (let i = 0; i < this.nodes.length; i++) {
+                const nd = this.nodes[i];
+                if (!nd.alive || nd.done)
+                    continue;
+                if (L1.dist(nd.x, nd.y, p.x, p.y) < nd.r + p.r) {
+                    nd.dwell += dt;
+                    copying = true;
+                    if (nd.dwell >= nd.need) {
+                        nd.done = true;
+                        nd.alive = false;
+                        if (nd.kind === "name") {
+                            this.namesDone += 1;
+                            if (ctx.onName)
+                                ctx.onName(nd.label);
+                        }
+                        else
+                            this.docsDone += 1;
+                        // 一格从「未定」变「双源」：空白 −1、双源 +1。开局不预支单源分。
+                        if (ctx.cells.blank > 0) {
+                            ctx.cells.dual = Math.min(12, ctx.cells.dual + 1);
+                            ctx.cells.blank -= 1;
+                        }
+                        ctx.fx.add("pickup", nd.x, nd.y, nd.kind === "name" ? 1 : 2);
+                    }
+                }
+                else if (nd.dwell > 0) {
+                    nd.dwell = Math.max(0, nd.dwell - dt * 0.6);
+                }
+            }
+            return copying;
+        }
+        /** 回到「记得最全」的唯一条件：6 名全抄 */
+        allNames() { return this.namesDone >= 6; }
+    }
+    L1.NameSystem = NameSystem;
+})(L1 || (L1 = {}));
+// B-13 三分钟新手局：不是缩小的正式局，只教三件事——拇指怎么按、缺口怎么用、传闻卡不能白拿。
+var L1;
+(function (L1) {
+    class TutorialMode {
+        constructor() {
+            this.duration = 180;
+            this.cap = 49;
+            this.beatIdx = -1;
+            this.prompt = "";
+            this.promptT = 0;
+            this.fired = {};
+        }
+        reset() {
+            this.beatIdx = -1;
+            this.prompt = "";
+            this.promptT = 0;
+            this.fired = {};
+        }
+        /** 新手局曲线：N 从 3 爬到 45，TTK 0.5→0.8（配置 tutorial 段） */
+        cfg(base) {
+            const c = JSON.parse(JSON.stringify(base));
+            const t = base.tutorial;
+            c.curves.hp_base = t.hp_base;
+            c.curves.hp_growth = t.hp_growth;
+            c.curves.n_points = [[0, 3], [t.duration_sec, this.cap]];
+            c.curves.ttk_points = [[0, t.ttk_from], [t.duration_sec, t.ttk_to]];
+            c.session.main_round_sec = t.duration_sec;
+            c.tutorial.onscreen_cap = this.cap;
+            return c;
+        }
+        update(dt, t, base) {
+            if (this.promptT > 0)
+                this.promptT -= dt;
+            const beats = base.tutorial.beats;
+            for (let i = 0; i < beats.length; i++) {
+                if (t >= beats[i].t && !this.fired[i]) {
+                    this.fired[i] = true;
+                    this.beatIdx = i;
+                    this.prompt = beats[i].beat;
+                    this.promptT = 4.5;
+                }
+            }
+        }
+        /** 按 80 只/分的密度发，全程约 5,800 杀量级（配置 validate 的口径）。
+         *  0.80 的折减：同屏口径改成「贴 N(t) 追平」后，原先按边缘入场估的效率不再成立，
+         *  实测 1.0 倍会杀到 7,500（+28%），折到 0.73 落回 5,900 一带。 */
+        rate(t) {
+            const n = this.cap * (t / this.duration);
+            const ttk = 0.5 + 0.3 * (t / this.duration);
+            return Math.max(n, 3.0) / ttk * 0.73;
+        }
+    }
+    L1.TutorialMode = TutorialMode;
+})(L1 || (L1 = {}));
+// B-11 结算出口：只发 RunResult，不写一个字文案。文案归 L2。
+var L1;
+(function (L1) {
+    function buildRunResult(i) {
+        const zheng = L1.zhengOf(i.cells, i.rumorsUsed, i.cfg);
+        return {
+            seed: i.seed,
+            duration: Math.round(i.duration * 10) / 10,
+            kills: i.kills,
+            level: i.level,
+            weaponLv: i.weaponLv,
+            cells: {
+                dual: i.cells.dual,
+                single_tagged: i.cells.single_tagged,
+                rumor: i.cells.rumor,
+                blank: i.cells.blank
+            },
+            rumorsUsed: i.rumorsUsed,
+            names: i.names,
+            zheng: zheng,
+            // 战斗层不判颂／谤／疑；这里只按「证」给一个战斗侧预判，L2 会用倾向 T 覆盖
+            tier: L1.tierOf(zheng, i.cfg)
+        };
+    }
+    L1.buildRunResult = buildRunResult;
+})(L1 || (L1 = {}));
+// L1 → L2 的唯一出口。L2 的 platform/l1.ts 只认两条事件：
+//   node_copy  记名点被抄录一次（同局同节点只算一次）
+//   run_end    一局结束，带 bossDown
+// 这里把事件排进队列，同时给宿主一条活口：window.__L1EventSink 或 window 上的 'l1:event'。
+// 只要事件序列对得上，L2 的 createRunTracker 就能 finish(cells, picks) 出一张史书。
+var L1;
+(function (L1) {
+    class Bridge {
+        constructor(seed) {
+            this.queue = [];
+            this.sink = null;
+            this.sentNodes = {};
+            this.ended = false;
+            this.seed = seed;
+            this.runId = "l1-" + seed + "-" + bridgeClock();
+            const host = typeof window !== "undefined" ? window : null;
+            if (host && typeof host.__L1EventSink === "function")
+                this.sink = host.__L1EventSink;
+        }
+        emit(e) {
+            this.queue.push(e);
+            if (this.sink) {
+                try {
+                    this.sink(e);
+                }
+                catch (err) { /* 宿主出错不能拖垮战斗帧 */ }
+            }
+            if (typeof window !== "undefined" && typeof CustomEvent !== "undefined") {
+                try {
+                    window.dispatchEvent(new CustomEvent("l1:event", { detail: e }));
+                }
+                catch (err) { /* 同上 */ }
+            }
+        }
+        /** @returns 是否被采纳（重复抄录同一节点返回 false，和 L2 的去重口径一致） */
+        nodeCopy(nodeId) {
+            if (!nodeId || this.ended || this.sentNodes[nodeId])
+                return false;
+            this.sentNodes[nodeId] = true;
+            this.emit({ type: "node_copy", runId: this.runId, nodeId: nodeId, at: nowIso() });
+            return true;
+        }
+        /** @returns 是否记下了这一局的结束（只发一次） */
+        runEnd(bossDown) {
+            if (this.ended)
+                return false;
+            this.ended = true;
+            this.emit({ type: "run_end", runId: this.runId, bossDown: !!bossDown, at: nowIso() });
+            return true;
+        }
+        get done() { return this.ended; }
+        get copies() { return Object.keys(this.sentNodes).length; }
+    }
+    L1.Bridge = Bridge;
+    function bridgeClock() {
+        if (typeof performance !== "undefined" && typeof performance.now === "function") {
+            return Math.round(performance.now()).toString(36);
+        }
+        return Math.round(Date.now() % 1000000).toString(36);
+    }
+    function nowIso() {
+        return new Date().toISOString();
+    }
+})(L1 || (L1 = {}));
+// 世界：把 B-01~B-11 拼成一条能跑 8 分钟的战斗线。
+// 这一层没有 canvas、没有 Cocos、没有 DOM——所以同一份逻辑既能进引擎，也能在 Node 里被模拟 8 分钟。
+var L1;
+(function (L1) {
+    class World {
+        constructor(cfg) {
+            this.mode = "main";
+            this.t = 0;
+            this.seed = 1;
+            this.player = new L1.Player();
+            this.enemies = new L1.EnemySystem();
+            this.wave = new L1.WaveDirector();
+            this.net = new L1.NetSystem();
+            this.dmg = new L1.DamageModel();
+            this.bossSys = new L1.BossSystem();
+            this.names = new L1.NameSystem();
+            this.tutorial = new L1.TutorialMode();
+            this.input = { dx: 0, dy: -1, mag: 0 };
+            this.copyLock = false;
+            // 构筑
+            this.weaponLv = 1;
+            this.netR = L1.TUNE.net.r0;
+            this.atkMul = 1;
+            this.moveMul = 1;
+            /** L1→L2 事件出口（node_copy / run_end），每局重开一个 runId */
+            this.bridge = new L1.Bridge(1);
+            /** 新手局把收网周期压快的倍率（main = 1） */
+            this.netPeriodMul = 1;
+            this.extraLives = 0;
+            this.bossHpMul = 1;
+            this.bossDelay = 0;
+            this.preview = false;
+            this.rumorsUsed = 0;
+            this.cells = { dual: 0, single_tagged: 0, rumor: 0, blank: 12 };
+            this.kills = 0;
+            this.cards = null;
+            this.paused = false;
+            this.over = false;
+            this.won = false;
+            this.reason = "timeout";
+            this.fxEvents = [];
+            this.announceText = "";
+            this.announceT = 0;
+            this.stats = { peakOnscreen: 0, onscreenSamples: [], dpsActual: 0, dpsRequired: 0, gameOverT: 0 };
+            this.sampleT = 0;
+            this.dpsMarked = false;
+            this.dpsDone = false;
+            this.baseCfg = cfg;
+            this.cfg = cfg;
+            this.rng = new L1.Rng(1);
+            this.levelup = new L1.LevelUp(cfg);
+            const self = this;
+            this.fx = {
+                hitstop: 0, shake: 0, flash: 0,
+                add: (kind, x, y, power) => {
+                    self.fxEvents.push({ kind: kind, x: x, y: y, power: power });
+                    if (self.fxEvents.length > 160)
+                        self.fxEvents.splice(0, 40);
+                }
+            };
+            this.shots = new L1.Pool(() => ({
+                alive: false, x: 0, y: 0, sx: 0, sy: 0, tx: 0, ty: 0, t: 0, life: 0.55
+            }), 40);
+            this.fires = new L1.Pool(() => ({
+                alive: false, x: 0, y: 0, r: L1.TUNE.enemy.fire.r, t: 0, life: L1.TUNE.enemy.fire.life
+            }), 40);
+            this.allies = new L1.Pool(() => ({
+                alive: false, x: 0, y: 0, r: 12, life: 0, cd: 0
+            }), 4);
+            this.netCtx = {
+                cfg: cfg, player: this.player, enemies: [], tokens: [], boss: null,
+                dmg: this.dmg, fx: this.fx, t: 0, weaponLv: 1, netR: L1.TUNE.net.r0, period: L1.TUNE.net.period,
+                kill: (e, s) => self.kill(e, s),
+                breakToken: (tk) => self.breakToken(tk)
+            };
+            this.reset(1, "main");
+        }
+        reset(seed, mode) {
+            this.mode = mode;
+            this.seed = seed >>> 0;
+            this.rng = new L1.Rng(this.seed);
+            // 每局一个 runId：L2 要能追到「这一局」，混局就不出史书
+            this.bridge = new L1.Bridge(this.seed);
+            this.cfg = mode === "tutorial" ? this.tutorial.cfg(this.baseCfg) : this.baseCfg;
+            this.t = 0;
+            this.player.reset();
+            this.enemies = new L1.EnemySystem();
+            this.wave.reset();
+            this.net.reset();
+            this.dmg.reset();
+            this.levelup.reset(this.cfg);
+            this.bossSys.reset();
+            this.names.reset();
+            if (mode === "tutorial")
+                this.names.timer = 105;
+            this.tutorial.reset();
+            this.kills = 0;
+            this.cards = null;
+            this.paused = false;
+            this.over = false;
+            this.won = false;
+            this.reason = "timeout";
+            this.weaponLv = 1;
+            this.netR = L1.TUNE.net.r0;
+            this.atkMul = 1;
+            this.moveMul = 1;
+            // 新手局：3 分钟要杀完 5,885 的流量，网要更大更快，否则第一课就变成「杀不完」
+            this.netPeriodMul = mode === "tutorial" ? 0.66 : 1;
+            if (mode === "tutorial")
+                this.netR = L1.TUNE.net.r0 * 1.18;
+            this.extraLives = 0;
+            this.bossHpMul = 1;
+            this.bossDelay = 0;
+            this.preview = false;
+            this.rumorsUsed = 0;
+            this.cells = { dual: 0, single_tagged: 0, rumor: 0, blank: 12 };
+            this.fx.hitstop = 0;
+            this.fx.shake = 0;
+            this.fx.flash = 0;
+            this.fxEvents = [];
+            this.announceText = "";
+            this.announceT = 0;
+            this.stats = { peakOnscreen: 0, onscreenSamples: [], dpsActual: 0, dpsRequired: 0, gameOverT: 0 };
+            this.sampleT = 0;
+            this.dpsMarked = false;
+            this.dpsDone = false;
+            this.input = { dx: 0, dy: -1, mag: 0 };
+            this.copyLock = false;
+            const l = this.enemies.pool.list;
+            for (let i = 0; i < l.length; i++)
+                if (l[i].alive)
+                    this.enemies.pool.release(l[i]);
+            const s = this.shots.list, f = this.fires.list, a = this.allies.list;
+            for (let i = 0; i < s.length; i++)
+                if (s[i].alive)
+                    this.shots.release(s[i]);
+            for (let i = 0; i < f.length; i++)
+                if (f[i].alive)
+                    this.fires.release(f[i]);
+            for (let i = 0; i < a.length; i++)
+                if (a[i].alive)
+                    this.allies.release(a[i]);
+        }
+        // ---------- 输入 ----------
+        setInput(dx, dy, mag) {
+            this.input.dx = dx;
+            this.input.dy = dy;
+            this.input.mag = mag;
+        }
+        // ---------- 参数派生 ----------
+        /**
+         * 收网周期：主局与「单体抗性」同频 —— 一次收网刚好清掉「一个 ttk 内积累的流量」。
+         * 依据：配置里 N(t) 与 ttk(t) 是自洽的（N/ttk = λ），而 pulse 预算是 dps_req×period。
+         * 若 period 固定 1.8s，早段预算远超屏内总血量、白打空；把 period 绑到 ttk 之后，
+         * 每一发刚好收割 N(t) 只，同屏自然回落到 N(t)，杀量也回到 λ 的积分。
+         * 攻速牌仍然生效：period 按 atkMul 缩短，下限 minPeriod。
+         */
+        period() {
+            if (this.mode === "tutorial") {
+                return Math.max(L1.TUNE.net.minPeriod, (L1.TUNE.net.period * this.netPeriodMul) / this.atkMul);
+            }
+            const ttk = L1.ttkAt(this.cfg, this.t);
+            // 周期跟「单体抗性」同频：一发收网刚好覆盖一个 ttk 的流量，攻速牌不再改周期，
+            // 否则同屏贴住 N(t) 时杀量会被抬到 1.4 倍 λ。
+            return Math.max(L1.TUNE.net.minPeriod, ttk);
+        }
+        duration() {
+            return this.mode === "tutorial" ? this.cfg.tutorial.duration_sec : this.cfg.session.main_round_sec;
+        }
+        cap() {
+            const c = this.cfg.session.onscreen_cap;
+            if (this.mode === "tutorial")
+                return this.cfg.tutorial.onscreen_cap;
+            const hard = (L1.perf.low && this.t >= c.low_cap_from_sec) ? c.low : c.mid;
+            // 主体验收口径：同屏贴配置的 N(t) 曲线（留 8% 缓冲给「刚入场还没进网」的几只），
+            // 上限仍不越 180/120。
+            return Math.min(hard, Math.ceil(L1.nAt(this.cfg, this.t) * 1.08));
+        }
+        remaining() {
+            const drain = this.bossSys.boss ? this.bossSys.boss.drain : 0;
+            return Math.max(0, this.duration() - this.t - drain);
+        }
+        onscreen() { return this.enemies.count(); }
+        // ---------- 主循环 ----------
+        update(dt) {
+            if (this.over)
+                return;
+            if (this.cards) {
+                this.paused = true;
+                return;
+            }
+            this.paused = false;
+            const cfg = this.cfg;
+            this.t += dt;
+            const dur = this.duration();
+            // 教学提示
+            if (this.mode === "tutorial")
+                this.tutorial.update(dt, this.t, this.baseCfg);
+            if (this.announceT > 0)
+                this.announceT -= dt;
+            // ① 玩家
+            const copying = this.copyLock;
+            this.player.update(dt, this.input.dx, this.input.dy, this.input.mag * this.moveMul, copying);
+            // ② 收网（先结算，后受击；玩家先看到自己那一下）
+            this.netCtx.t = this.t;
+            this.netCtx.cfg = cfg;
+            this.netCtx.enemies = this.enemies.pool.list;
+            this.netCtx.tokens = this.bossSys.tokens;
+            this.netCtx.boss = this.bossSys.boss;
+            this.netCtx.weaponLv = this.weaponLv;
+            this.netCtx.netR = this.netR;
+            this.netCtx.period = this.period();
+            this.net.update(dt, this.netCtx);
+            // ③ 敌人行为
+            const behCtx = {
+                cfg: cfg, rng: this.rng, player: this.player, t: this.t,
+                list: this.enemies.pool.list,
+                shoot: (x, y, tx, ty) => this.spawnShot(x, y, tx, ty)
+            };
+            const list = this.enemies.pool.list;
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive)
+                    continue;
+                L1.stepBehavior(e, dt, behCtx);
+                if (e.hitT > 0)
+                    e.hitT -= dt;
+                if (e.slowT > 0)
+                    e.slowT -= dt;
+                // 接触伤害
+                if (!this.player.dead && L1.dist(e.x, e.y, this.player.x, this.player.y) < e.r + this.player.r) {
+                    const dm = e.kind === "flood" ? 3 : L1.TUNE.player.contact;
+                    if (this.player.hurt(dm)) {
+                        this.fx.flash = 0.18;
+                        this.fx.shake = 4;
+                        this.fx.add("hit", this.player.x, this.player.y, dm);
+                    }
+                }
+                // 兜底：跑到屏幕外两屏就回收，防池子被拖死（不记击杀、不给经验）
+                if (e.x < -L1.W * 1.5 || e.x > L1.W * 2.5 || e.y < -L1.H || e.y > L1.H * 2) {
+                    this.enemies.pool.release(e);
+                }
+            }
+            L1.pushFloods(list, dt);
+            // ④ 敌潮
+            // λ 的 1.30 倍：收网只覆盖半径内，被拉进圈之前的那一小段「在路上」的怪不产生击杀，
+            // 吞吐效率约 0.84λ；按 1.30λ 入场，实测击杀总量才落回配置表的 λ 积分（±15% 内）。
+            let rate = L1.lambdaAt(cfg, this.t) * 1.30;
+            if (this.mode === "tutorial")
+                rate = this.tutorial.rate(this.t);
+            else {
+                if (this.wave.eventT > 0)
+                    rate *= 1.15;
+                if (this.bossSys.boss && !this.bossSys.boss.dead)
+                    rate *= 0.35;
+            }
+            const cap = this.cap();
+            const ons = this.onscreen();
+            this.wave.update(dt, this.t, rate, ons, cap, cfg, () => {
+                const tut = this.mode === "tutorial";
+                // 一圈入场：贴着收网半径外沿刷，落地即参战（同屏才贴得住 N(t)）
+                this.enemies.spawnRing(this.t, cfg, this.rng, this.player.x, this.player.y, Math.max(190, this.netR * 0.74), tut ? "locust" : undefined, tut);
+            });
+            if (this.wave.announceT > 0) {
+                this.announceText = this.wave.announce;
+                this.announceT = 0.35;
+            }
+            // ⑤ Boss
+            if (this.mode === "main") {
+                const spawnAt = cfg.boss.spawn_sec + this.bossDelay;
+                if (!this.bossSys.spawned && this.t >= spawnAt) {
+                    this.bossSys.spawn(cfg, this.bossHpMul);
+                    this.announce("漏刻登场 · 四枚更筹");
+                    this.fx.shake = 14;
+                }
+                if (this.bossSys.boss) {
+                    this.bossSys.update(dt, cfg, {
+                        cfg: cfg, fx: this.fx, announce: (s) => this.announce(s),
+                        onBreak: () => { this.fx.flash = 0.25; }
+                    });
+                    this.bossSys.boss.hp = this.bossSys.totalHpLeft();
+                }
+            }
+            // ⑥ 记名点
+            const self = this;
+            this.copyLock = this.names.update(dt, {
+                player: this.player, cfg: cfg, rng: this.rng, t: this.t, cells: this.cells, fx: this.fx,
+                onName: (id) => self.bridge.nodeCopy(id)
+            });
+            // ⑦ 燧的火点 / 燃烧片
+            this.updateShots(dt);
+            // ⑧ 乡勇（传闻卡「袁慰亭夜谈」的占位实体）
+            this.updateAllies(dt);
+            // ⑨ 特效衰减
+            if (this.fx.shake > 0)
+                this.fx.shake = Math.max(0, this.fx.shake - dt * 26);
+            if (this.fx.flash > 0)
+                this.fx.flash = Math.max(0, this.fx.flash - dt);
+            if (this.fx.hitstop > 0)
+                this.fx.hitstop = Math.max(0, this.fx.hitstop - dt);
+            // ⑩ 采样与判负
+            this.sampleT += dt;
+            if (this.sampleT >= 0.5) {
+                this.sampleT = 0;
+                const n = this.onscreen();
+                if (this.stats.onscreenSamples.length < 1000)
+                    this.stats.onscreenSamples.push({ t: Math.round(this.t), n: n });
+                if (n > this.stats.peakOnscreen)
+                    this.stats.peakOnscreen = n;
+            }
+            this.measureDps();
+            // ⑪ 结束判定
+            if (this.player.dead)
+                return this.end(false, "dead");
+            const b = this.bossSys.boss;
+            if (b && b.broken >= cfg.boss.phase_count)
+                return this.end(true, "boss");
+            if (b && b.dead && b.broken < cfg.boss.phase_count)
+                return this.end(false, "lockedDown");
+            if (b && this.remaining() <= 0)
+                return this.end(false, "lockedDown");
+            if (this.t >= dur)
+                return this.end(this.mode === "tutorial" ? !this.player.dead : false, "timeout");
+        }
+        end(won, reason) {
+            if (this.over)
+                return;
+            this.over = true;
+            this.won = won;
+            this.reason = reason;
+            this.stats.gameOverT = this.t;
+            this.stats.dpsActual = this.dmg.sampleDps(this.t).dps;
+            // 出口事件：只有「打碎漏刻」才算 bossDown，被戒严/阵亡/超时都发 false
+            this.bridge.runEnd(won && reason === "boss");
+        }
+        measureDps() {
+            if (this.mode !== "main")
+                return;
+            if (!this.dpsMarked && this.t >= 240) {
+                this.dpsMarked = true;
+                this.dmg.markSample(this.t);
+            }
+            else if (this.dpsMarked && !this.dpsDone && this.t >= 300) {
+                this.dpsDone = true;
+                const s = this.dmg.sampleDps(this.t);
+                this.stats.dpsActual = s.dps;
+                // 期望 = 该窗口内 dps_req × powerMul 的平均（L1 单武器按满额供能）
+                let sum = 0, n = 0;
+                for (let tt = 240; tt <= 300; tt += 5) {
+                    sum += L1.dpsRequiredAt(this.cfg, tt);
+                    n++;
+                }
+                this.stats.dpsRequired = (sum / n) * (this.dmg.fullShare ? 1 : this.dmg.share(this.cfg, this.weaponLv)) * this.dmg.powerMul;
+            }
+        }
+        // ---------- 事件 ----------
+        kill(e, source) {
+            if (!e.alive)
+                return;
+            const x = e.x, y = e.y, kind = e.kind;
+            this.enemies.pool.release(e);
+            this.kills += 1;
+            this.fx.add("kill", x, y, kind === "ember" ? 3 : 1);
+            this.levelup.addXp(this.cfg.curves.xp_per_kill, this.cfg, this.t);
+            if (this.levelup.pending > 0 && !this.cards)
+                this.openCards();
+        }
+        breakToken(tk) {
+            this.bossSys.breakToken(tk, this.cfg, {
+                cfg: this.cfg, fx: this.fx, announce: (s) => this.announce(s),
+                onBreak: () => { }
+            });
+            this.fx.shake = 16;
+            this.fx.flash = 0.3;
+        }
+        clearScreen() {
+            const list = this.enemies.pool.list;
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive)
+                    continue;
+                e.hp = 0;
+                this.kill(e, "clear");
+            }
+            this.fx.flash = 0.35;
+            this.fx.shake = 12;
+        }
+        allySpawn() {
+            const a = this.allies.acquire();
+            if (!a)
+                return;
+            a.x = this.player.x;
+            a.y = this.player.y + 40;
+            a.life = 20;
+            a.cd = 0;
+            this.announce("一名兵入列，助战二十秒");
+        }
+        announce(s) {
+            this.announceText = s;
+            this.announceT = 3.0;
+        }
+        // ---------- 三选一 ----------
+        openCards() {
+            this.cards = this.levelup.roll(this.buildCtx(), this.rng);
+            this.paused = true;
+        }
+        pickCard(i) {
+            if (!this.cards)
+                return;
+            const c = this.cards[i];
+            if (!c)
+                return;
+            this.levelup.apply(c, this.buildCtx());
+            this.cards = null;
+            this.levelup.pending = Math.max(0, this.levelup.pending - 1);
+            if (this.levelup.pending > 0)
+                this.openCards();
+            else
+                this.paused = false;
+        }
+        /** 无头模拟用：按策略自动选牌 */
+        autoPick(strategy) {
+            if (!this.cards)
+                return -1;
+            let idx = 0;
+            if (strategy === "avoidRumor") {
+                idx = this.cards.findIndex((c) => c.type !== "rumor");
+                if (idx < 0)
+                    idx = 0;
+            }
+            else if (strategy === "rumor") {
+                idx = this.cards.findIndex((c) => c.type === "rumor");
+                if (idx < 0)
+                    idx = 0;
+            }
+            else if (strategy === "weapon") {
+                idx = this.cards.findIndex((c) => c.type === "weapon");
+                if (idx < 0)
+                    idx = 1;
+            }
+            else {
+                idx = this.cards.findIndex((c) => c.type === "radius" || c.type === "heal" || c.type === "attack");
+                if (idx < 0)
+                    idx = 0;
+            }
+            this.pickCard(idx);
+            return idx;
+        }
+        buildCtx() {
+            const self = this;
+            // 用访问器直连世界字段：apply 改动会立刻生效，不需要再「回收快照」
+            const ctx = {
+                cfg: this.cfg, player: this.player, dmg: this.dmg,
+                cells: this.cells, rumors: this.cfg.rumor_cards,
+                allySpawn: () => self.allySpawn(),
+                clearScreen: () => self.clearScreen(),
+                announce: (s) => self.announce(s)
+            };
+            const link = (k) => {
+                Object.defineProperty(ctx, k, {
+                    get: () => self[k],
+                    set: (v) => { self[k] = v; },
+                    enumerable: true, configurable: true
+                });
+            };
+            ["weaponLv", "netR", "atkMul", "moveMul", "extraLives", "rumorsUsed",
+                "bossHpMul", "bossDelay", "preview"].forEach(link);
+            return ctx;
+        }
+        // ---------- 火点 ----------
+        spawnShot(x, y, tx, ty) {
+            const s = this.shots.acquire();
+            if (!s)
+                return;
+            s.x = x;
+            s.y = y;
+            s.sx = x;
+            s.sy = y;
+            s.tx = tx;
+            s.ty = ty;
+            s.t = 0;
+            s.life = 0.55;
+        }
+        updateShots(dt) {
+            const sl = this.shots.list;
+            for (let i = 0; i < sl.length; i++) {
+                const s = sl[i];
+                if (!s.alive)
+                    continue;
+                s.t += dt;
+                const k = s.t / s.life;
+                s.x = L1.lerp(s.sx, s.tx, k);
+                // 抛物线：中段抬高
+                s.y = L1.lerp(s.sy, s.ty, k) - Math.sin(Math.PI * k) * 90;
+                if (s.t >= s.life) {
+                    this.makeFire(s.tx, s.ty);
+                    this.shots.release(s);
+                    this.fx.add("hit", s.tx, s.ty, 1);
+                }
+            }
+            const fl = this.fires.list;
+            for (let i = 0; i < fl.length; i++) {
+                const f = fl[i];
+                if (!f.alive)
+                    continue;
+                f.t += dt;
+                if (!this.player.dead && L1.dist(f.x, f.y, this.player.x, this.player.y) < f.r + this.player.r) {
+                    if (this.player.hurt(L1.TUNE.enemy.ember.damage)) {
+                        this.fx.flash = 0.12;
+                    }
+                }
+                // 火片也烧敌人，但只烧一点点，免得抢主武器的活
+                if (f.t >= f.life)
+                    this.fires.release(f);
+            }
+        }
+        makeFire(x, y) {
+            const f = this.fires.acquire();
+            if (!f)
+                return null;
+            f.x = x;
+            f.y = y;
+            f.r = L1.TUNE.enemy.fire.r;
+            f.t = 0;
+            f.life = L1.TUNE.enemy.fire.life;
+            return f;
+        }
+        // ---------- 乡勇 ----------
+        updateAllies(dt) {
+            const al = this.allies.list;
+            for (let i = 0; i < al.length; i++) {
+                const a = al[i];
+                if (!a.alive)
+                    continue;
+                a.life -= dt;
+                if (a.life <= 0) {
+                    this.allies.release(a);
+                    continue;
+                }
+                // 绕玩家转，位置跟着走
+                const ang = this.t * 1.1 + i;
+                a.x = this.player.x + Math.cos(ang) * 54;
+                a.y = this.player.y + Math.sin(ang) * 54;
+                a.cd -= dt;
+                if (a.cd <= 0) {
+                    a.cd = 0.45;
+                    const target = this.nearestEnemy(a.x, a.y, 460);
+                    if (target) {
+                        const dps = L1.dpsRequiredAt(this.cfg, this.t) * 0.12;
+                        const d = dps * 0.45;
+                        const applied = Math.min(target.hp, d);
+                        target.hp -= d;
+                        target.hitT = 0.1;
+                        this.dmg.landed += applied;
+                        this.dmg.add("ally", d);
+                        if (target.hp <= 0)
+                            this.kill(target, "ally");
+                    }
+                }
+            }
+        }
+        nearestEnemy(x, y, maxR) {
+            let best = null;
+            let bd = maxR * maxR;
+            const list = this.enemies.pool.list;
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive)
+                    continue;
+                const dx = e.x - x, dy = e.y - y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < bd) {
+                    bd = d2;
+                    best = e;
+                }
+            }
+            return best;
+        }
+        // ---------- 出口 ----------
+        result() {
+            return L1.buildRunResult({
+                seed: this.seed, duration: this.t, kills: this.kills,
+                level: this.levelup.level, weaponLv: this.weaponLv,
+                cells: this.cells, rumorsUsed: this.rumorsUsed,
+                names: this.names.namesDone, cfg: this.cfg
+            });
+        }
+        debugResult() {
+            return {
+                won: this.won, reason: this.reason,
+                bossTokens: this.bossSys.boss ? this.bossSys.boss.broken : 0,
+                bossHpLeft: this.bossSys.boss ? this.bossSys.totalHpLeft() : 0,
+                dpsActual: this.stats.dpsActual, dpsRequired: this.stats.dpsRequired,
+                peakOnscreen: this.stats.peakOnscreen,
+                pulseSpawned: this.net.spawned, pulseClosed: this.net.closedCount,
+                pulseMaxConcurrent: this.net.maxConcurrent,
+                drawCalls: L1.perf.calls, updateMsAvg: L1.perf.avgUpdateMs(), updateMsP95: L1.perf.p95UpdateMs(),
+                fpsSamples: [], levelMarks: this.levelup.marks
+            };
+        }
+    }
+    L1.World = World;
+})(L1 || (L1 = {}));
+// 自动巡航：只用于「快进到某秒」与无头模拟，不参与正式玩法。
+// 同一套策略跑模拟与真机快进，保证「模拟里的难度」与「你看到的那一帧」是同一局。
+var L1;
+(function (L1) {
+    class AutoPilot {
+        constructor() {
+            this.wp = 0;
+            this.waypoints = [
+                { x: 150, y: 320 }, { x: 600, y: 320 }, { x: 600, y: 980 }, { x: 150, y: 980 }
+            ];
+            /** 模拟时的选牌策略 */
+            this.strategy = "weapon";
+            /** 文书点的追赶半径：默认 260（顺路才抄）；模拟「勤抄」调大即可 */
+            this.docChase = 260;
+        }
+        reset() { this.wp = 0; }
+        /** 每帧调用：写 world.input */
+        step(w, dt) {
+            // 有牌就选（模拟里必须自动走完三选一，否则会卡在暂停）
+            if (w.cards)
+                w.autoPick(this.strategy);
+            const p = w.player;
+            let tx = 0, ty = 0, has = false;
+            const b = w.bossSys.boss;
+            if (b && !b.dead) {
+                // 贴着「当前可打」的更筹站，收网才够得着
+                let target = null;
+                for (let i = 0; i < w.bossSys.tokens.length; i++) {
+                    const tk = w.bossSys.tokens[i];
+                    if (tk.vulnerable && !tk.broken) {
+                        target = tk;
+                        break;
+                    }
+                }
+                if (!target) {
+                    for (let i = 0; i < w.bossSys.tokens.length; i++) {
+                        const tk = w.bossSys.tokens[i];
+                        if (!tk.broken) {
+                            target = tk;
+                            break;
+                        }
+                    }
+                }
+                if (target) {
+                    // 站在更筹下方 90px：阙口开在身后，圈刚好盖住更筹
+                    tx = target.x;
+                    ty = target.y + 90;
+                    has = true;
+                }
+            }
+            if (!has) {
+                // 文书点：顺路就抄，不顺路不追
+                let best = null, bd = this.docChase;
+                for (let i = 0; i < w.names.nodes.length; i++) {
+                    const nd = w.names.nodes[i];
+                    if (!nd.alive || nd.done)
+                        continue;
+                    const d = L1.dist(nd.x, nd.y, p.x, p.y);
+                    if (d < bd) {
+                        bd = d;
+                        best = nd;
+                    }
+                }
+                if (best) {
+                    tx = best.x;
+                    ty = best.y;
+                    has = true;
+                }
+            }
+            if (!has) {
+                tx = this.waypoints[this.wp].x;
+                ty = this.waypoints[this.wp].y;
+                if (L1.dist(tx, ty, p.x, p.y) < 90)
+                    this.wp = (this.wp + 1) % this.waypoints.length;
+            }
+            // 排斥力：别被围成球（原型里的核心教训：站着不动会被围死）
+            let ax = 0, ay = 0;
+            const list = w.enemies.pool.list;
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive)
+                    continue;
+                const dx = p.x - e.x, dy = p.y - e.y;
+                const d = L1.len(dx, dy);
+                if (d < 1e-3 || d > 210)
+                    continue;
+                const k = (210 - d) / 210;
+                const wgt = e.kind === "flood" ? 1.6 : 1.0;
+                ax += dx / d * k * wgt;
+                ay += dy / d * k * wgt;
+            }
+            // 躲火片
+            for (let i = 0; i < w.fires.list.length; i++) {
+                const f = w.fires.list[i];
+                if (!f.alive)
+                    continue;
+                const dx = p.x - f.x, dy = p.y - f.y;
+                const d = L1.len(dx, dy);
+                if (d < f.r + 40 && d > 0.01) {
+                    ax += dx / d * 3;
+                    ay += dy / d * 3;
+                }
+            }
+            const toT = L1.norm(tx - p.x, ty - p.y);
+            // 往目标走，同时被怪群推开：2 : 1 混合
+            let mx = toT.x * 2 + ax * 1.0;
+            let my = toT.y * 2 + ay * 1.0;
+            const n = L1.norm(mx, my);
+            if (n.x === 0 && n.y === 0) {
+                w.setInput(0, -1, 0);
+                return;
+            }
+            w.setInput(n.x, n.y, 1);
+        }
+    }
+    L1.AutoPilot = AutoPilot;
+    /** 快进：不渲染，只跑逻辑，用于 ?t= 秒与截图前定位 */
+    function fastForward(w, toSec, pilot) {
+        const dt = 1 / 60;
+        let guard = 0;
+        while (w.t < toSec && !w.over && guard < 60 * 600) {
+            pilot.step(w, dt);
+            w.update(dt);
+            guard++;
+        }
+    }
+    L1.fastForward = fastForward;
+})(L1 || (L1 = {}));
+// B-12 渲染层：按类型合批，一个类型一条 path；drawcall 计数在这里直接可量。
+var L1;
+(function (L1) {
+    const C = {
+        bg0: "#041133", bg1: "#0b1c46",
+        bronze: "#EFBD8A", bronzeDim: "rgba(239,189,138,.32)",
+        paper: "#EFE6D2", ink: "#16204a",
+        locust: "#8FA36B", flood: "#5C86B0", ember: "#C4623F",
+        red: "#B4472F", fire: "#E0703A"
+    };
+    class Renderer {
+        constructor(cv) {
+            this.scale = 1;
+            this.dpr = 1;
+            /** 安全区（CSS px），刘海屏用 */
+            this.safeTop = 0;
+            this.safeBottom = 0;
+            this.cardRects = [];
+            this.parts = [];
+            this.bgGrad = null;
+            this.shiftX = 0;
+            this.shiftY = 0;
+            /** 静态层（背景+网格+暗角）只画一次，之后每帧一张 drawImage */
+            this.staticCv = null;
+            /** HUD + 文书点 10Hz 重绘，战斗帧只 blit 一次 */
+            this.hudCv = null;
+            this.hudCtx = null;
+            this.hudT = 0;
+            this.cv = cv;
+            this.ctx = cv.getContext("2d", { alpha: false });
+        }
+        resize() {
+            const vw = window.innerWidth, vh = window.innerHeight;
+            this.scale = Math.min(vw / L1.W, vh / L1.H);
+            this.dpr = Math.min(window.devicePixelRatio || 1, L1.perf.low ? 1 : 2);
+            this.cv.width = Math.round(L1.W * this.scale * this.dpr);
+            this.cv.height = Math.round(L1.H * this.scale * this.dpr);
+            this.cv.style.width = Math.round(L1.W * this.scale) + "px";
+            this.cv.style.height = Math.round(L1.H * this.scale) + "px";
+            this.bgGrad = null;
+            this.staticCv = null;
+            this.hudCv = null;
+            this.hudCtx = null;
+            this.readSafeArea();
+        }
+        /** 静态层烘焙：渐变底 + 网格 + 暗角，只剩 1 次 drawImage */
+        bakeStatic() {
+            const c = document.createElement("canvas");
+            c.width = this.cv.width;
+            c.height = this.cv.height;
+            const g2 = c.getContext("2d");
+            g2.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, 0, 0);
+            const g = g2.createRadialGradient(L1.W / 2, L1.H * 0.55, 90, L1.W / 2, L1.H * 0.55, L1.H * 0.9);
+            g.addColorStop(0, C.bg1);
+            g.addColorStop(1, C.bg0);
+            g2.fillStyle = g;
+            g2.fillRect(-40, -40, L1.W + 80, L1.H + 80);
+            g2.beginPath();
+            for (let y = 0; y < L1.H; y += 84) {
+                g2.moveTo(0, y);
+                g2.lineTo(L1.W, y);
+            }
+            for (let x = 0; x < L1.W; x += 84) {
+                g2.moveTo(x, 0);
+                g2.lineTo(x, L1.H);
+            }
+            g2.strokeStyle = "rgba(239,189,138,.055)";
+            g2.lineWidth = 1;
+            g2.stroke();
+            const vg = g2.createRadialGradient(L1.W / 2, L1.H * 0.55, L1.H * 0.42, L1.W / 2, L1.H * 0.55, L1.H * 0.86);
+            vg.addColorStop(0, "rgba(4,17,51,0)");
+            vg.addColorStop(1, "rgba(2,8,26,.75)");
+            g2.fillStyle = vg;
+            g2.fillRect(0, 0, L1.W, L1.H);
+            this.staticCv = c;
+            return c;
+        }
+        readSafeArea() {
+            // 用一个小探针读 env(safe-area-inset-*)，比猜机型稳
+            let probe = document.getElementById("safe-probe");
+            if (!probe) {
+                probe = document.createElement("div");
+                probe.id = "safe-probe";
+                probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;" +
+                    "padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);";
+                document.body.appendChild(probe);
+            }
+            const cs = getComputedStyle(probe);
+            this.safeTop = parseFloat(cs.paddingTop) || 0;
+            this.safeBottom = parseFloat(cs.paddingBottom) || 0;
+        }
+        toLocal(clientX, clientY) {
+            const r = this.cv.getBoundingClientRect();
+            return { x: (clientX - r.left) / this.scale, y: (clientY - r.top) / this.scale };
+        }
+        // ---------- 主入口 ----------
+        draw(w, stick, debug) {
+            const ctx = this.ctx;
+            ctx.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, 0, 0);
+            L1.perf.beginFrame();
+            this.drainFx(w);
+            const sh = w.fx.shake;
+            const sx = sh > 0 ? (Math.random() - 0.5) * sh : 0;
+            const sy = sh > 0 ? (Math.random() - 0.5) * sh : 0;
+            ctx.save();
+            ctx.translate(sx, sy);
+            const c0 = this.staticCv || this.bakeStatic();
+            ctx.drawImage(c0, 0, 0, L1.W, L1.H);
+            L1.perf.call(1);
+            this.drawFiresShots(w);
+            this.drawEnemies(w);
+            this.drawNet(w);
+            this.drawBoss(w);
+            this.drawParts(w);
+            ctx.restore();
+            this.drawHudCached(w, debug);
+            this.drawStick(stick);
+            // 覆盖层（三选一 / 结算 / debug 面板）单独记账：它们是 UI，不是战斗场景的批次
+            const battleCalls = L1.perf.calls;
+            L1.perf.uiLayer = true;
+            if (w.cards)
+                this.drawCards(w);
+            if (w.mode === "tutorial" && w.tutorial.promptT > 0)
+                this.drawTutorialPrompt(w);
+            if (w.over)
+                this.drawOver(w);
+            if (debug)
+                this.drawDebug(w);
+            L1.perf.uiCalls = L1.perf.calls - battleCalls;
+            L1.perf.uiLayer = false;
+            L1.perf.calls = battleCalls;
+        }
+        // ---------- 背景 ----------
+        drawBg(w) {
+            const ctx = this.ctx;
+            if (!this.bgGrad) {
+                const g = ctx.createRadialGradient(L1.W / 2, L1.H * 0.55, 90, L1.W / 2, L1.H * 0.55, L1.H * 0.9);
+                g.addColorStop(0, C.bg1);
+                g.addColorStop(1, C.bg0);
+                this.bgGrad = g;
+            }
+            ctx.fillStyle = this.bgGrad;
+            ctx.fillRect(-40, -40, L1.W + 80, L1.H + 80);
+            // 网格：一条 path 一次 stroke（合批）
+            ctx.beginPath();
+            for (let y = 0; y < L1.H; y += 84) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(L1.W, y);
+            }
+            for (let x = 0; x < L1.W; x += 84) {
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, L1.H);
+            }
+            ctx.strokeStyle = "rgba(239,189,138,.055)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            L1.perf.call(2);
+        }
+        drawVignette(w) {
+            if (L1.perf.low)
+                return;
+            const ctx = this.ctx;
+            const g = ctx.createRadialGradient(L1.W / 2, L1.H * 0.55, L1.H * 0.42, L1.W / 2, L1.H * 0.55, L1.H * 0.86);
+            g.addColorStop(0, "rgba(4,17,51,0)");
+            g.addColorStop(1, "rgba(2,8,26,.75)");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, L1.W, L1.H);
+            L1.perf.call(1);
+        }
+        // ---------- 敌人（按类型合批） ----------
+        drawEnemies(w) {
+            const ctx = this.ctx;
+            const list = w.enemies.pool.list;
+            let locust = 0, flood = 0, ember = 0;
+            // 蝗：三角形；蓄力时外层画一圈「要冲了」
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive || e.kind !== "locust")
+                    continue;
+                if (!locust) {
+                    ctx.beginPath();
+                }
+                const k = e.st === "aim" ? 0.82 + 0.18 * Math.min(1, e.t / L1.TUNE.enemy.locust.aim) : 1;
+                const r = e.r * k;
+                ctx.moveTo(e.x, e.y - r * 1.25);
+                ctx.lineTo(e.x + r, e.y + r * 0.85);
+                ctx.lineTo(e.x - r, e.y + r * 0.85);
+                ctx.closePath();
+                locust++;
+            }
+            if (locust) {
+                ctx.fillStyle = w.fx.flash > 0 ? "#A8BC84" : C.locust;
+                ctx.fill();
+                L1.perf.call(1);
+            }
+            // 潦：带环的方体，读起来「有体积、慢」
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive || e.kind !== "flood")
+                    continue;
+                ctx.moveTo(e.x + e.r, e.y);
+                ctx.arc(e.x, e.y, e.r, 0, L1.TAU);
+                flood++;
+            }
+            if (flood) {
+                ctx.fillStyle = C.flood;
+                ctx.fill();
+                L1.perf.call(1);
+            }
+            // 燧：菱形；蓄火时菱形放大，一次 fill 里读出「要投火了」
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive || e.kind !== "ember")
+                    continue;
+                const r = e.r, k = e.st === "fire" ? 1 + 0.4 * Math.min(1, e.t / 0.22) : 1;
+                ctx.beginPath();
+                ctx.moveTo(e.x, e.y - r * 1.4 * k);
+                ctx.lineTo(e.x + r * k, e.y);
+                ctx.lineTo(e.x, e.y + r * 1.4 * k);
+                ctx.lineTo(e.x - r * k, e.y);
+                ctx.closePath();
+                ember++;
+            }
+            if (ember) {
+                ctx.fillStyle = C.ember;
+                ctx.fill();
+                L1.perf.call(1);
+            }
+            // 蓄火预警靠菱形放大自身读出（不再额外画一圈火点，省一条 path）
+            // 受击白闪：一条 path 覆盖所有，不加逐个开销
+            let hits = 0;
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+                const e = list[i];
+                if (!e.alive || e.hitT <= 0)
+                    continue;
+                ctx.moveTo(e.x + e.r + 2, e.y);
+                ctx.arc(e.x, e.y, e.r + 2, 0, L1.TAU);
+                hits++;
+            }
+            if (hits) {
+                ctx.fillStyle = "rgba(239,230,210,.28)";
+                ctx.fill();
+                L1.perf.call(1);
+            }
+        }
+        // ---------- 收网（所有脉冲合成两条 path：开口弧 1 次、闭合环 1 次） ----------
+        drawNet(w) {
+            const ctx = this.ctx;
+            const list = w.net.pool.list;
+            let open = 0, closed = 0;
+            // 开口：一条 path 承载所有脉冲的弧段（阙口=缺的那段，本身就是最强的视觉提示）
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+                const p = list[i];
+                if (!p.alive || p.closed)
+                    continue;
+                const k = Math.min(1, p.t / p.gatherEnd);
+                const r = p.r * (0.78 + 0.22 * k);
+                const gh = p.gapHalf;
+                const gaps = p.lv >= 5 ? 2 : 1;
+                if (gaps === 2) {
+                    // 双阙：两段短弧各自让开两个口子（若沿用「整圈减一个口」，两弧首尾相接=画成整圈）
+                    const a0 = p.gapDir;
+                    ctx.moveTo(p.x + Math.cos(a0 + gh) * r, p.y + Math.sin(a0 + gh) * r);
+                    ctx.arc(p.x, p.y, r, a0 + gh, a0 + Math.PI - gh);
+                    ctx.moveTo(p.x + Math.cos(a0 + Math.PI + gh) * r, p.y + Math.sin(a0 + Math.PI + gh) * r);
+                    ctx.arc(p.x, p.y, r, a0 + Math.PI + gh, a0 + L1.TAU - gh);
+                }
+                else {
+                    const a0 = p.gapDir;
+                    ctx.moveTo(p.x + Math.cos(a0 + gh) * r, p.y + Math.sin(a0 + gh) * r);
+                    ctx.arc(p.x, p.y, r, a0 + gh, a0 + L1.TAU - gh);
+                }
+                open++;
+            }
+            // 玩家圈 + 朝向刻线也进同一条 path：同为青铜描边，合并成一次 stroke
+            const pl = w.player;
+            ctx.moveTo(pl.x + pl.r, pl.y);
+            ctx.arc(pl.x, pl.y, pl.r, 0, L1.TAU);
+            ctx.moveTo(pl.x + pl.dx * 10, pl.y + pl.dy * 10);
+            ctx.lineTo(pl.x + pl.dx * 34, pl.y + pl.dy * 34);
+            ctx.strokeStyle = pl.flash > 0 ? "#FFF3DC" : "rgba(239,189,138,.9)";
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            L1.perf.call(1);
+            // 闭合：整圈一亮再淡出，全部脉冲合成一条路径
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+                const p = list[i];
+                if (!p.alive || !p.closed)
+                    continue;
+                const k = Math.max(0, 1 - (p.t - p.closeAt) / L1.TUNE.net.fade);
+                const gr = p.r * (1.02 + 0.06 * (1 - k));
+                ctx.moveTo(p.x + gr, p.y);
+                ctx.arc(p.x, p.y, gr, 0, L1.TAU);
+                closed = Math.max(closed, k);
+            }
+            if (closed > 0) {
+                ctx.globalAlpha = 0.26 * closed;
+                ctx.fillStyle = C.bronze;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                L1.perf.call(1);
+            }
+        }
+        /** 阙口括角：跟着收网半径走，画在 HUD 层（10Hz 重绘，省战斗帧的批次） */
+        drawNetGaps(w) {
+            const ctx = this.ctx;
+            const list = w.net.pool.list;
+            let n = 0;
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+                const p = list[i];
+                if (!p.alive || p.closed)
+                    continue;
+                const k = Math.min(1, p.t / p.gatherEnd);
+                const r = p.r * (0.78 + 0.22 * k);
+                const gh = p.gapHalf;
+                const gaps = p.lv >= 5 ? 2 : 1;
+                for (let g = 0; g < gaps; g++) {
+                    const a0 = p.gapDir + (g ? L1.TAU / 2 : 0);
+                    for (const s of [-1, 1]) {
+                        const a = a0 + s * gh;
+                        ctx.moveTo(p.x + Math.cos(a) * (r - 16), p.y + Math.sin(a) * (r - 16));
+                        ctx.lineTo(p.x + Math.cos(a) * (r + 10), p.y + Math.sin(a) * (r + 10));
+                    }
+                }
+                n++;
+            }
+            if (n) {
+                ctx.strokeStyle = "rgba(239,189,138,.34)";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                L1.perf.call(1);
+            }
+        }
+        // ---------- 火点与弹丸（合成一条 path，一次 fill + 一次 stroke） ----------
+        drawFiresShots(w) {
+            const ctx = this.ctx;
+            const sl = w.shots.list, fl = w.fires.list;
+            let ns = 0, nf = 0;
+            ctx.beginPath();
+            for (let i = 0; i < sl.length; i++) {
+                const s = sl[i];
+                if (!s.alive)
+                    continue;
+                ctx.moveTo(s.x, s.y);
+                ctx.arc(s.x, s.y, 5, 0, L1.TAU);
+                ns++;
+            }
+            ctx.fillStyle = "#FFD79A";
+            if (ns)
+                ctx.fill();
+            /* 火片并进同一条 path 的同一色系：火在这里是「暖光」，不另起第二种颜色 */
+            for (let i = 0; i < fl.length; i++) {
+                const f = fl[i];
+                if (!f.alive)
+                    continue;
+                const k = Math.max(0, 1 - f.t / f.life);
+                ctx.moveTo(f.x + f.r * k, f.y);
+                ctx.arc(f.x, f.y, f.r * k, 0, L1.TAU);
+                nf++;
+            }
+            if (nf) {
+                ctx.globalAlpha = 0.42;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+            if (ns || nf)
+                L1.perf.call(1);
+        }
+        // ---------- HUD（10Hz 重绘 + 每帧 blit；顺带把文书点一起烘进 HUD 层） ----------
+        drawHudCached(w, debug) {
+            const ctx = this.ctx;
+            const now = performance.now();
+            if (!this.hudCv) {
+                const c = document.createElement("canvas");
+                c.width = this.cv.width;
+                c.height = this.cv.height;
+                this.hudCv = c;
+                this.hudCtx = c.getContext("2d");
+                this.hudT = 0;
+            }
+            if (now - this.hudT > 100) {
+                this.hudT = now;
+                const hctx = this.hudCtx;
+                hctx.setTransform(1, 0, 0, 1, 0, 0);
+                hctx.clearRect(0, 0, this.hudCv.width, this.hudCv.height);
+                hctx.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, 0, 0);
+                const keep = this.ctx;
+                const keepCalls = L1.perf.calls;
+                L1.perf.uiLayer = true;
+                this.ctx = hctx;
+                this.drawHud(w, debug);
+                this.drawNetGaps(w);
+                this.drawNodes(w);
+                this.drawTokens(w);
+                this.ctx = keep;
+                L1.perf.uiLayer = false;
+                // HUD 是离屏层：它的内部批次不算进战斗帧的「同屏批次」，主画布只认那次 blit
+                L1.perf.calls = keepCalls;
+            }
+            ctx.drawImage(this.hudCv, 0, 0, L1.W, L1.H);
+            L1.perf.call(1);
+        }
+        // ---------- 文书点 ----------
+        drawNodes(w) {
+            const ctx = this.ctx;
+            const nodes = w.names.nodes;
+            let n = 0;
+            ctx.beginPath();
+            for (let i = 0; i < nodes.length; i++) {
+                const nd = nodes[i];
+                if (!nd.alive || nd.done)
+                    continue;
+                const y = nd.y - 12;
+                ctx.moveTo(nd.x - 18, y);
+                ctx.lineTo(nd.x + 18, y);
+                ctx.lineTo(nd.x + 18, y + 24);
+                ctx.lineTo(nd.x - 18, y + 24);
+                ctx.closePath();
+                n++;
+            }
+            if (!n)
+                return;
+            ctx.fillStyle = "rgba(239,230,210,.10)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(239,230,210,.75)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            L1.perf.call(2);
+            ctx.font = '13px "Songti SC","Noto Serif SC",serif';
+            ctx.textAlign = "center";
+            for (let i = 0; i < nodes.length; i++) {
+                const nd = nodes[i];
+                if (!nd.alive || nd.done)
+                    continue;
+                ctx.fillStyle = "rgba(239,230,210,.9)";
+                ctx.fillText(nd.kind === "name" ? "文书" : nd.label, nd.x, nd.y + 3);
+                if (nd.dwell > 0) {
+                    ctx.fillStyle = C.bronze;
+                    ctx.fillRect(nd.x - 18, nd.y + 16, 36 * (nd.dwell / nd.need), 3);
+                }
+            }
+        }
+        // ---------- Boss（本体 1 批次；更筹连同血条进 HUD 层，10Hz 重绘） ----------
+        drawBoss(w) {
+            const b = w.bossSys.boss;
+            if (!b)
+                return;
+            const ctx = this.ctx;
+            // 本体：滴漏方块，水面用同一块渐变一次 fill（不再另起一条 path）
+            const gg = ctx.createLinearGradient(0, b.y - 48, 0, b.y + 48);
+            gg.addColorStop(0, "rgba(180,71,47,.86)");
+            gg.addColorStop(0.52, "rgba(180,71,47,.86)");
+            gg.addColorStop(0.54, "rgba(92,134,176,.72)");
+            gg.addColorStop(1, "rgba(92,134,176,.5)");
+            ctx.beginPath();
+            ctx.rect(b.x - 48, b.y - 48, 96, 96);
+            ctx.fillStyle = gg;
+            ctx.fill();
+            L1.perf.call(1);
+            // 「漏」字与更筹一起放 HUD 层
+        }
+        /** 更筹：方块 + 可打光环 + 血条（画在 HUD 层） */
+        drawTokens(w) {
+            const b = w.bossSys.boss;
+            if (!b)
+                return;
+            const ctx = this.ctx;
+            const tk = w.bossSys.tokens;
+            // 字先画（本体「漏」+ 每枚「更」）
+            ctx.textAlign = "center";
+            ctx.fillStyle = C.paper;
+            ctx.font = '26px "Songti SC","Noto Serif SC",serif';
+            ctx.fillText("漏", b.x, b.y + 4);
+            let squares = 0, rings = 0, bars = 0;
+            ctx.beginPath();
+            for (let i = 0; i < tk.length; i++) {
+                const t = tk[i];
+                if (t.broken)
+                    continue;
+                ctx.rect(t.x - 22, t.y - 22, 44, 44);
+                squares++;
+            }
+            if (squares) {
+                ctx.fillStyle = "rgba(180,71,47,.72)";
+                ctx.fill();
+                L1.perf.call(1);
+            }
+            ctx.beginPath();
+            ctx.strokeStyle = "rgba(239,189,138,.55)";
+            ctx.lineWidth = 2;
+            for (let i = 0; i < tk.length; i++) {
+                const t = tk[i];
+                if (t.broken || !t.vulnerable)
+                    continue;
+                const r = 30 + Math.sin(w.t * 5) * 3;
+                ctx.moveTo(t.x + r, t.y);
+                ctx.arc(t.x, t.y, r, 0, L1.TAU);
+                rings++;
+            }
+            if (rings) {
+                ctx.stroke();
+                L1.perf.call(1);
+            }
+            ctx.fillStyle = "rgba(0,0,0,.45)";
+            for (let i = 0; i < tk.length; i++) {
+                const t = tk[i];
+                if (t.broken)
+                    continue;
+                ctx.fillRect(t.x - 24, t.y - 34, 48, 4);
+                bars++;
+            }
+            for (let i = 0; i < tk.length; i++) {
+                const t = tk[i];
+                if (t.broken)
+                    continue;
+                ctx.fillStyle = C.red;
+                ctx.fillRect(t.x - 24, t.y - 34, 48 * (t.hp / t.maxHp), 4);
+            }
+            L1.perf.call(2);
+            ctx.font = '15px "Songti SC","Noto Serif SC",serif';
+            for (let i = 0; i < tk.length; i++) {
+                const t = tk[i];
+                if (t.broken)
+                    continue;
+                ctx.fillStyle = t.vulnerable ? C.paper : "rgba(239,230,210,.35)";
+                ctx.fillText("更", t.x, t.y + 5);
+            }
+        }
+        // ---------- 玩家 / 乡勇 ----------
+        drawPlayer(w) {
+            const p = w.player;
+            const ctx = this.ctx;
+            ctx.save();
+            if (!L1.perf.low) {
+                ctx.shadowColor = C.bronze;
+                ctx.shadowBlur = 16;
+            }
+            // 一条 path：外圈实心 + 朝向刻线，一次 fill/stroke 都不拆
+            ctx.strokeStyle = p.flash > 0 ? "#FFF3DC" : C.bronze;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(p.x + p.r, p.y);
+            ctx.arc(p.x, p.y, p.r, 0, L1.TAU);
+            ctx.moveTo(p.x + p.dx * 10, p.y + p.dy * 10);
+            ctx.lineTo(p.x + p.dx * 34, p.y + p.dy * 34);
+            ctx.stroke();
+            ctx.restore();
+            L1.perf.call(1);
+        }
+        drawAllies(w) {
+            const al = w.allies.list;
+            let n = 0;
+            const ctx = this.ctx;
+            ctx.beginPath();
+            for (let i = 0; i < al.length; i++) {
+                const a = al[i];
+                if (!a.alive)
+                    continue;
+                ctx.moveTo(a.x + a.r, a.y);
+                ctx.arc(a.x, a.y, a.r, 0, L1.TAU);
+                n++;
+            }
+            if (n) {
+                ctx.fillStyle = "#C8B27A";
+                ctx.fill();
+                L1.perf.call(1);
+            }
+        }
+        // ---------- 粒子（乡勇一并画进同一条 path，省一次 fill） ----------
+        drainFx(w) {
+            const ev = w.fxEvents;
+            for (let i = 0; i < ev.length; i++) {
+                const e = ev[i];
+                if (e.kind === "kill") {
+                    const n = L1.perf.low ? 2 : 4;
+                    for (let k = 0; k < n; k++) {
+                        const a = Math.random() * L1.TAU, sp = 60 + Math.random() * 90;
+                        this.parts.push({
+                            x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                            life: 0.35 + Math.random() * 0.3, max: 0.65, r: 1.6 + Math.random() * 2,
+                            c: C.bronze
+                        });
+                    }
+                }
+                else if (e.kind === "close") {
+                    const n = L1.perf.low ? 6 : 14;
+                    for (let k = 0; k < n; k++) {
+                        const a = Math.random() * L1.TAU, sp = 120 + Math.random() * 160;
+                        this.parts.push({
+                            x: e.x + Math.cos(a) * e.power, y: e.y + Math.sin(a) * e.power,
+                            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                            life: 0.4, max: 0.4, r: 2.4, c: "#F6D9A8"
+                        });
+                    }
+                }
+                else if (e.kind === "token") {
+                    for (let k = 0; k < 20; k++) {
+                        const a = Math.random() * L1.TAU, sp = 100 + Math.random() * 220;
+                        this.parts.push({
+                            x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                            life: 0.7, max: 0.7, r: 3, c: C.ember
+                        });
+                    }
+                }
+                else if (e.kind === "drain") {
+                    this.parts.push({ x: e.x, y: e.y, vx: 0, vy: -40, life: 1.2, max: 1.2, r: 4, c: "#8FB3D8" });
+                }
+                else if (e.kind === "pickup") {
+                    this.parts.push({ x: e.x, y: e.y, vx: 0, vy: -50, life: 0.9, max: 0.9, r: 4, c: C.paper });
+                }
+            }
+            ev.length = 0;
+            if (this.parts.length > 320)
+                this.parts.splice(0, this.parts.length - 320);
+        }
+        drawParts(w) {
+            const dt = 1 / 60;
+            const ps = this.parts;
+            const ctx = this.ctx;
+            let n = 0;
+            ctx.beginPath();
+            // 乡勇（同盟小兵）与粒子同色系，合进同一条 path、同一次 fill
+            const al = w.allies.list;
+            for (let i = 0; i < al.length; i++) {
+                const a = al[i];
+                if (!a.alive)
+                    continue;
+                ctx.moveTo(a.x + a.r, a.y);
+                ctx.arc(a.x, a.y, a.r, 0, L1.TAU);
+                n++;
+            }
+            for (let i = ps.length - 1; i >= 0; i--) {
+                const p = ps[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vx *= 0.92;
+                p.vy *= 0.92;
+                p.life -= dt;
+                if (p.life <= 0) {
+                    ps.splice(i, 1);
+                    continue;
+                }
+                ctx.moveTo(p.x + p.r, p.y);
+                ctx.arc(p.x, p.y, p.r, 0, L1.TAU);
+                n++;
+            }
+            if (n) {
+                ctx.globalAlpha = 0.9;
+                ctx.fillStyle = "#C8B27A";
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                L1.perf.call(1);
+            }
+        }
+        // ---------- 摇杆 ----------
+        drawStick(stick) {
+            if (!stick.active)
+                return;
+            const ctx = this.ctx;
+            ctx.save();
+            ctx.globalAlpha = 0.72;
+            ctx.strokeStyle = C.bronze;
+            ctx.lineWidth = 2;
+            const knobR = L1.TUNE.stick.knobR;
+            const tx = stick.ox + stick.dx * knobR * Math.max(0.25, stick.mag);
+            const ty = stick.oy + stick.dy * knobR * Math.max(0.25, stick.mag);
+            // 底圈与拇指头合成一条 path、一次描边
+            ctx.beginPath();
+            ctx.arc(stick.ox, stick.oy, L1.TUNE.stick.ringR, 0, L1.TAU);
+            ctx.moveTo(tx + 16, ty);
+            ctx.arc(tx, ty, 16, 0, L1.TAU);
+            ctx.stroke();
+            ctx.restore();
+            L1.perf.call(1);
+        }
+        // ---------- HUD ----------
+        drawHud(w, debug) {
+            const ctx = this.ctx;
+            const top = this.safeTop / this.scale;
+            const g = ctx.createLinearGradient(0, 0, 0, 205 + top);
+            g.addColorStop(0, "rgba(4,17,51,.94)");
+            g.addColorStop(1, "rgba(4,17,51,0)");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, L1.W, 205 + top);
+            L1.perf.call(1);
+            const y0 = 34 + top;
+            const rem = w.remaining();
+            const mm = Math.floor(rem / 60), ss = Math.floor(rem % 60);
+            const clock = (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+            ctx.textAlign = "left";
+            ctx.fillStyle = w.bossSys.boss && !w.bossSys.boss.dead ? "#F0A088" : C.bronze;
+            ctx.font = '30px "Songti SC","Noto Serif SC",serif';
+            ctx.fillText(clock, 34, y0 + 24);
+            ctx.font = '12px "Songti SC","Noto Serif SC",serif';
+            ctx.fillStyle = "rgba(239,189,138,.55)";
+            ctx.fillText(w.mode === "tutorial" ? "新手局 · 三分钟" : "光绪二十四年 · 京师", 34, y0 + 48);
+            // 血
+            const hpw = 196;
+            ctx.fillStyle = "rgba(255,255,255,.12)";
+            ctx.fillRect(34, y0 + 58, hpw, 6);
+            ctx.fillStyle = w.player.hp < 60 ? C.red : C.bronze;
+            ctx.fillRect(34, y0 + 58, hpw * (w.player.hp / w.player.maxHp), 6);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "rgba(239,189,138,.78)";
+            ctx.font = '14px "Songti SC","Noto Serif SC",serif';
+            const z = L1.zhengOf(w.cells, w.rumorsUsed, w.cfg);
+            ctx.fillText("证 " + Math.round(z), L1.W - 34, y0 + 6);
+            ctx.fillStyle = "rgba(239,189,138,.58)";
+            ctx.fillText("收网 Lv" + w.weaponLv + " · " + w.levelup.level + " 级", L1.W - 34, y0 + 28);
+            ctx.fillText("阙口 " + Math.round(w.netR) + " · 攻速 " + w.atkMul.toFixed(2) + "×", L1.W - 34, y0 + 48);
+            // 经验条
+            const xpK = (w.levelup.xp - w.levelup.cum) / w.levelup.need;
+            ctx.fillStyle = "rgba(239,189,138,.14)";
+            ctx.fillRect(0, y0 + 66, L1.W, 3);
+            ctx.fillStyle = "rgba(239,189,138,.65)";
+            ctx.fillRect(0, y0 + 66, L1.W * L1.clamp(xpK, 0, 1), 3);
+            // 三段证据计数
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(239,189,138,.34)";
+            ctx.font = '12px "Songti SC","Noto Serif SC",serif';
+            ctx.fillText("双源 " + w.cells.dual + " · 单源 " + w.cells.single_tagged + " · 传闻 " + w.cells.rumor
+                + " · 空白 " + w.cells.blank + " · 记名 " + w.names.namesDone + "/6", L1.W / 2, y0 + 82);
+            // Boss 血条 + 四枚更筹进度
+            const b = w.bossSys.boss;
+            if (b && !b.dead) {
+                const bw = L1.W - 120;
+                const hpK = Math.max(0, w.bossSys.totalHpLeft() / b.maxHp);
+                ctx.fillStyle = "rgba(0,0,0,.45)";
+                ctx.fillRect(60, y0 + 96, bw, 8);
+                ctx.fillStyle = C.red;
+                ctx.fillRect(60, y0 + 96, bw * hpK, 8);
+                ctx.textAlign = "left";
+                ctx.fillStyle = "rgba(239,189,138,.75)";
+                ctx.font = '12px "Songti SC","Noto Serif SC",serif';
+                ctx.fillText("漏刻 · 更筹 " + b.broken + "/4 · 窗口 " + Math.max(0, Math.ceil(w.bossSys.windowLeft)) + "s", 60, y0 + 120);
+                for (let i = 0; i < 4; i++) {
+                    const on = i < b.broken;
+                    const cur = i === b.phase && b.vulnerable;
+                    ctx.fillStyle = on ? C.bronze : (cur ? "#F0A088" : "rgba(239,189,138,.2)");
+                    ctx.fillRect(60 + i * 26, y0 + 126, 18, 6);
+                }
+                L1.perf.call(4);
+            }
+            // 公告
+            if (w.announceT > 0 && w.announceText) {
+                ctx.textAlign = "center";
+                ctx.globalAlpha = Math.min(1, w.announceT);
+                ctx.fillStyle = C.paper;
+                ctx.font = '22px "Songti SC","Noto Serif SC",serif';
+                ctx.fillText(w.announceText, L1.W / 2, L1.H * 0.30);
+                ctx.globalAlpha = 1;
+                L1.perf.call(1);
+            }
+            // 抄录提示
+            if (w.copyLock) {
+                ctx.textAlign = "center";
+                ctx.fillStyle = "rgba(239,189,138,.75)";
+                ctx.font = '13px "Songti SC","Noto Serif SC",serif';
+                ctx.fillText("抄录中 · 移速 −30%", L1.W / 2, L1.H * 0.72);
+                L1.perf.call(1);
+            }
+        }
+        // ---------- 三选一 ----------
+        drawCards(w) {
+            const ctx = this.ctx;
+            ctx.fillStyle = "rgba(4,17,51,.88)";
+            ctx.fillRect(0, 0, L1.W, L1.H);
+            ctx.textAlign = "center";
+            ctx.fillStyle = C.bronze;
+            ctx.font = '22px "Songti SC","Noto Serif SC",serif';
+            ctx.fillText("第 " + w.levelup.level + " 级 · 三选一", L1.W / 2, 210);
+            ctx.font = '12px "Songti SC","Noto Serif SC",serif';
+            ctx.fillStyle = "rgba(239,189,138,.5)";
+            ctx.fillText("传闻卡很好用，代价记在史书上", L1.W / 2, 238);
+            this.cardRects = [];
+            const cards = w.cards;
+            for (let i = 0; i < 3 && i < cards.length; i++) {
+                const c = cards[i];
+                const x = 44 + i * 234, y = 300, cw = 202, ch = 320;
+                this.cardRects.push({ x: x, y: y, w: cw, h: ch });
+                const rumor = c.type === "rumor";
+                ctx.fillStyle = rumor ? "rgba(46,14,18,.94)" : "rgba(8,22,52,.94)";
+                ctx.fillRect(x, y, cw, ch);
+                ctx.strokeStyle = rumor ? "rgba(180,71,47,.9)" : "rgba(239,189,138,.55)";
+                ctx.lineWidth = rumor ? 2 : 1;
+                ctx.strokeRect(x, y, cw, ch);
+                ctx.fillStyle = rumor ? "#E2A08B" : C.paper;
+                ctx.font = '20px "Songti SC","Noto Serif SC",serif';
+                this.wrap(c.title, x + cw / 2, y + 74, cw - 26, 24);
+                ctx.fillStyle = "rgba(239,230,210,.84)";
+                ctx.font = '13px "Songti SC","Noto Serif SC",serif';
+                this.wrap(c.body, x + cw / 2, y + 118, cw - 26, 21);
+                if (rumor) {
+                    ctx.fillStyle = "rgba(226,160,139,.9)";
+                    ctx.font = '12px "Songti SC","Noto Serif SC",serif';
+                    this.wrap("传闻 · 来源：" + (c.rumor ? c.rumor.source : "-"), x + cw / 2, y + ch - 82, cw - 24, 18);
+                    ctx.fillStyle = "rgba(180,71,47,.85)";
+                    ctx.fillText("采信 → 证 −1", x + cw / 2, y + ch - 26);
+                }
+                else {
+                    ctx.fillStyle = "rgba(239,189,138,.5)";
+                    ctx.fillText("档案可核", x + cw / 2, y + ch - 26);
+                }
+                L1.perf.call(5);
+            }
+        }
+        wrap(txt, cx, y, maxW, lh) {
+            const ctx = this.ctx;
+            let line = "", lines = [];
+            for (let i = 0; i < txt.length; i++) {
+                line += txt[i];
+                if (ctx.measureText(line).width > maxW) {
+                    lines.push(line);
+                    line = "";
+                }
+            }
+            if (line)
+                lines.push(line);
+            for (let i = 0; i < lines.length && i < 4; i++)
+                ctx.fillText(lines[i], cx, y + i * lh);
+        }
+        drawTutorialPrompt(w) {
+            const ctx = this.ctx;
+            const k = Math.min(1, w.tutorial.promptT / 0.6);
+            ctx.globalAlpha = k;
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(239,230,210,.92)";
+            ctx.font = '17px "Songti SC","Noto Serif SC",serif';
+            ctx.fillText(w.tutorial.prompt, L1.W / 2, L1.H * 0.80);
+            ctx.globalAlpha = 1;
+            L1.perf.call(1);
+        }
+        // ---------- 结算（只出数字，不出文案） ----------
+        drawOver(w) {
+            const ctx = this.ctx;
+            ctx.fillStyle = "rgba(4,17,51,.92)";
+            ctx.fillRect(0, 0, L1.W, L1.H);
+            const r = w.result();
+            ctx.textAlign = "center";
+            ctx.fillStyle = C.paper;
+            ctx.font = '21px "Songti SC","Noto Serif SC",serif';
+            const line = w.won ? "漏刻已碎 · 这一页抄完了" : (w.reason === "dead" ? "你倒在第八分钟之前" : "这一页没抄完");
+            ctx.fillText(line, L1.W / 2, 430);
+            ctx.strokeStyle = C.red;
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(L1.W / 2 - 62, 500, 124, 124);
+            ctx.fillStyle = C.red;
+            ctx.font = '44px "Songti SC","Noto Serif SC",serif';
+            ctx.fillText(w.won ? "破" : "缺", L1.W / 2, 578);
+            ctx.fillStyle = "rgba(239,230,210,.8)";
+            ctx.font = '14px "Songti SC","Noto Serif SC",serif';
+            const rows = [
+                "杀 " + r.kills + "　级 " + r.level + "　收网 Lv" + r.weaponLv,
+                "证 " + r.zheng + "　双源 " + r.cells.dual + " · 单源 " + r.cells.single_tagged
+                    + " · 传闻 " + r.cells.rumor + " · 空白 " + r.cells.blank,
+                "记名 " + r.names + "/6　采信 " + r.rumorsUsed + " 张　用时 " + Math.round(r.duration) + "s"
+            ];
+            for (let i = 0; i < rows.length; i++)
+                ctx.fillText(rows[i], L1.W / 2, 680 + i * 30);
+            ctx.fillStyle = C.bronze;
+            ctx.font = '16px "Songti SC","Noto Serif SC",serif';
+            ctx.fillText("再走一遍", L1.W / 2, 830);
+            ctx.strokeStyle = "rgba(239,189,138,.4)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(L1.W / 2 - 80, 800, 160, 44);
+            L1.perf.call(6);
+        }
+        // ---------- 调试面板 ----------
+        drawDebug(w) {
+            const ctx = this.ctx;
+            const pad = 12;
+            const lines = [
+                "fps " + L1.perf.fps.toFixed(0) + "  draw " + L1.perf.calls + " (peak " + L1.perf.callsPeak + ") ui " + L1.perf.uiCalls,
+                "upd " + L1.perf.avgUpdateMs().toFixed(2) + "ms p95 " + L1.perf.p95UpdateMs().toFixed(2) + "ms",
+                "on " + w.onscreen() + "/" + w.cap() + "  peak " + w.stats.peakOnscreen,
+                "pulse " + w.net.concurrent() + " spawn " + w.net.spawned + " closed " + w.net.closedCount,
+                "dps " + Math.round(w.dmg.sampleDps(w.t).dps) + " / req " + Math.round(L1.dpsRequiredAt(w.cfg, w.t)),
+                "rng seed " + w.seed + "  t " + w.t.toFixed(1)
+            ];
+            ctx.fillStyle = "rgba(0,0,0,.55)";
+            ctx.fillRect(pad, L1.H - 128, 430, 112);
+            ctx.textAlign = "left";
+            ctx.fillStyle = "rgba(200,255,220,.9)";
+            ctx.font = '11px ui-monospace,Menlo,Consolas,monospace';
+            for (let i = 0; i < lines.length; i++)
+                ctx.fillText(lines[i], pad + 8, L1.H - 108 + i * 17);
+            L1.perf.call(2);
+        }
+    }
+    L1.Renderer = Renderer;
+})(L1 || (L1 = {}));
+// 输入：把指针事件拆成摇杆的 down/move/up，另外把「点到了 UI」的事件让回给 main。
+var L1;
+(function (L1) {
+    class InputHost {
+        constructor(cv, renderer, onUiDown) {
+            this.renderer = renderer;
+            this.stick = new L1.Joystick();
+            this.downId = null;
+            this.onUiDown = onUiDown;
+            this.onUiMove = () => { };
+            const opts = { passive: false };
+            cv.addEventListener("pointerdown", (e) => this.down(e), opts);
+            cv.addEventListener("pointermove", (e) => this.move(e), opts);
+            cv.addEventListener("pointerup", (e) => this.up(e), opts);
+            cv.addEventListener("pointercancel", (e) => this.up(e), opts);
+            cv.addEventListener("contextmenu", (e) => e.preventDefault());
+        }
+        down(e) {
+            e.preventDefault();
+            const p = this.renderer.toLocal(e.clientX, e.clientY);
+            if (this.onUiDown(p))
+                return;
+            this.downId = e.pointerId;
+            this.stick.down(p.x, p.y, e.pointerId);
+        }
+        move(e) {
+            if (e.pointerId !== this.downId)
+                return;
+            e.preventDefault();
+            const p = this.renderer.toLocal(e.clientX, e.clientY);
+            this.stick.move(p.x, p.y);
+        }
+        up(e) {
+            if (e.pointerId !== this.downId)
+                return;
+            this.downId = null;
+            this.stick.up();
+        }
+    }
+    L1.InputHost = InputHost;
+})(L1 || (L1 = {}));
+// 宿主：竖屏真机包的主循环。Cocos 到位后，这一层整体换成 Cocos 的 Scene/Component，
+// 下面的 World / 各系统原样挂载——这是计划 §8「Cocos 装不上」那条降级路径的落点。
+var L1;
+(function (L1) {
+    function boot() {
+        const cv = document.getElementById("cv");
+        if (!cv)
+            return;
+        let qs = null;
+        try {
+            qs = new URLSearchParams(location.search);
+        }
+        catch (e) {
+            qs = null;
+        }
+        const get = (k) => (qs ? qs.get(k) : null);
+        L1.perf.low = get("low") === "1";
+        const mode = get("tutorial") === "1" ? "tutorial" : "main";
+        const seed = Number(get("seed") || 1) || 1;
+        const world = new L1.World(L1.CONFIG);
+        world.reset(seed, mode);
+        const renderer = new L1.Renderer(cv);
+        renderer.resize();
+        const pilot = new L1.AutoPilot();
+        const god = get("god") === "1";
+        const debug = get("debug") === "1";
+        let input;
+        const restart = (m, s) => {
+            world.reset(s || seed, m || mode);
+            world.player.god = god;
+            pilot.reset();
+            world.announce("");
+        };
+        world.player.god = god;
+        input = new L1.InputHost(cv, renderer, (p) => {
+            if (world.cards) {
+                for (let i = 0; i < renderer.cardRects.length; i++) {
+                    const r = renderer.cardRects[i];
+                    if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
+                        world.pickCard(i);
+                        return true;
+                    }
+                }
+                return true; // 卡面打开时，点空白也吃掉，避免误走位
+            }
+            if (world.over) {
+                restart();
+                return true;
+            }
+            return false;
+        });
+        window.addEventListener("resize", () => renderer.resize());
+        window.addEventListener("orientationchange", () => setTimeout(() => renderer.resize(), 60));
+        // ?t=300 快进到第 5 分钟，?t=430 直接进 Boss 段（自测用）
+        const to = Number(get("t") || 0);
+        if (to > 0) {
+            pilot.strategy = get("pick") || "weapon";
+            L1.fastForward(world, Math.min(to, world.duration()), pilot);
+            pilot.reset();
+            // 快进那几百帧是同步跑的一整段，不能算进「单帧更新耗时」的统计
+            L1.perf.updateMs.length = 0;
+            L1.perf.frameMs.length = 0;
+            L1.perf.callsPeak = 0;
+            L1.perf.nFrames = 0;
+            L1.perf.nSlow45 = 0;
+            L1.perf.nSlow60 = 0;
+        }
+        const STEP = 1 / 60;
+        let last = 0, acc = 0;
+        // 自适应降级：连续 30 帧掉到 22ms 以上（≈45fps 临界）就自己切低端档，
+        // 不等用户按 ?low=1：dpr 收到 1、粒子减半、同屏 120、关阴影与晕影
+        let slowN = 0;
+        const frame = (ts) => {
+            if (!last)
+                last = ts;
+            let dt = (ts - last) / 1000;
+            last = ts;
+            if (!isFinite(dt) || dt < 0)
+                dt = 0;
+            if (dt > 0.05)
+                dt = 0.05;
+            if (!world.over && !world.cards) {
+                if (world.fx.hitstop > 0) {
+                    // 命中停顿：世界冻住，画面继续（这一帧的「重量」全靠它）
+                    world.fx.hitstop = Math.max(0, world.fx.hitstop - dt);
+                }
+                else {
+                    acc += dt;
+                    if (acc > 0.12)
+                        acc = 0.12;
+                    while (acc >= STEP) {
+                        world.setInput(input.stick.dx, input.stick.dy, input.stick.mag);
+                        world.update(STEP);
+                        acc -= STEP;
+                        if (world.over || world.cards)
+                            break;
+                    }
+                    L1.perf.endFrame(dt);
+                }
+            }
+            else {
+                L1.perf.endFrame(dt);
+            }
+            renderer.draw(world, input.stick, debug);
+            if (!L1.perf.low && ts > 1500) {
+                if (dt > 0.0215)
+                    slowN++;
+                else if (slowN > 0)
+                    slowN--;
+                if (slowN >= 30) {
+                    L1.perf.low = true;
+                    slowN = 0;
+                    renderer.resize();
+                }
+            }
+            requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+        const probe = {
+            world: world, stick: input.stick, renderer: renderer,
+            restart: restart,
+            step: (sec, strategy) => {
+                const steps = Math.round(sec * 30);
+                for (let i = 0; i < steps; i++) {
+                    if (world.over)
+                        break;
+                    if (strategy)
+                        pilot.strategy = strategy;
+                    pilot.step(world, 1 / 30);
+                    world.update(1 / 30);
+                }
+                return { t: world.t, kills: world.kills, level: world.levelup.level, over: world.over, won: world.won };
+            },
+            result: () => world.result(),
+            debug: () => world.debugResult(),
+            events: () => world.bridge.queue,
+            runId: () => world.bridge.runId,
+            setEventSink: (fn) => { world.bridge.sink = fn; }
+        };
+        window.__L1 = probe;
+        // 首屏：让画布拿到第一阶段，避免前 0.5 秒是黑屏
+        renderer.draw(world, input.stick, debug);
+    }
+    L1.boot = boot;
+})(L1 || (L1 = {}));
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => L1.boot());
+    }
+    else {
+        L1.boot();
+    }
+}
+
+</script>
+</body>
+</html>

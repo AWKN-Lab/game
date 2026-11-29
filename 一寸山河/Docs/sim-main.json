@@ -1,0 +1,423 @@
+{
+  "main": {
+    "log": [
+      {
+        "t": 30,
+        "kills": 1307,
+        "level": 4,
+        "hp": 584,
+        "on": 35,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 60,
+        "kills": 2959,
+        "level": 7,
+        "hp": 548,
+        "on": 46,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 90,
+        "kills": 4745,
+        "level": 10,
+        "hp": 506,
+        "on": 56,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 120,
+        "kills": 6558,
+        "level": 12,
+        "hp": 519,
+        "on": 65,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 150,
+        "kills": 8452,
+        "level": 14,
+        "hp": 599,
+        "on": 79,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 180,
+        "kills": 10426,
+        "level": 16,
+        "hp": 557,
+        "on": 77,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 210,
+        "kills": 12453,
+        "level": 17,
+        "hp": 509,
+        "on": 71,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 240,
+        "kills": 14401,
+        "level": 19,
+        "hp": 565,
+        "on": 119,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 270,
+        "kills": 16556,
+        "level": 20,
+        "hp": 507,
+        "on": 39,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 300,
+        "kills": 18570,
+        "level": 21,
+        "hp": 590,
+        "on": 146,
+        "net": 285,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 330,
+        "kills": 20805,
+        "level": 22,
+        "hp": 533,
+        "on": 160,
+        "net": 307.8,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 360,
+        "kills": 23045,
+        "level": 23,
+        "hp": 474,
+        "on": 163,
+        "net": 307.8,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 390,
+        "kills": 25260,
+        "level": 24,
+        "hp": 425,
+        "on": 179,
+        "net": 307.8,
+        "boss": null,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 420,
+        "kills": 27531,
+        "level": 24,
+        "hp": 370,
+        "on": 58,
+        "net": 307.8,
+        "boss": 121440,
+        "tokens": 0,
+        "over": false,
+        "won": false
+      },
+      {
+        "t": 443,
+        "kills": 29173,
+        "level": 25,
+        "hp": 328,
+        "on": 12,
+        "net": 307.8,
+        "boss": 0,
+        "tokens": 4,
+        "over": true,
+        "won": true
+      }
+    ],
+    "result": {
+      "seed": 1,
+      "duration": 442.6,
+      "kills": 29173,
+      "level": 25,
+      "weaponLv": 6,
+      "cells": {
+        "dual": 9,
+        "single_tagged": 0,
+        "rumor": 8,
+        "blank": 0
+      },
+      "rumorsUsed": 8,
+      "names": 6,
+      "zheng": 51.7,
+      "tier": "single_source"
+    },
+    "debug": {
+      "won": true,
+      "reason": "boss",
+      "bossTokens": 4,
+      "bossHpLeft": 0,
+      "dpsActual": 7511.452474339189,
+      "dpsRequired": 7092.475576116354,
+      "peakOnscreen": 180,
+      "pulseSpawned": 345,
+      "pulseClosed": 345,
+      "pulseMaxConcurrent": 2,
+      "drawCalls": 0,
+      "updateMsAvg": 0,
+      "updateMsP95": 0,
+      "fpsSamples": [],
+      "levelMarks": [
+        9,
+        16.9,
+        24.8,
+        32.7,
+        41.4,
+        50.4,
+        60.6,
+        70.3,
+        81.4,
+        93.8,
+        107.8,
+        121.5,
+        137.1,
+        153.9,
+        172.1,
+        193,
+        214.1,
+        236.9,
+        263.1,
+        289.3,
+        319,
+        350.9,
+        384.7,
+        422.1
+      ]
+    },
+    "marks": [
+      9,
+      16.9,
+      24.8,
+      32.7,
+      41.4,
+      50.4,
+      60.6,
+      70.3,
+      81.4,
+      93.8,
+      107.8,
+      121.5,
+      137.1,
+      153.9,
+      172.1,
+      193,
+      214.1,
+      236.9,
+      263.1,
+      289.3,
+      319,
+      350.9,
+      384.7,
+      422.1
+    ]
+  },
+  "checks": [
+    {
+      "name": "B-01 按下即出摇杆（坐标=按点）",
+      "ok": true,
+      "detail": "ox,oy=300,900"
+    },
+    {
+      "name": "B-01 死区 12px 内不动",
+      "ok": true,
+      "detail": "mag=0"
+    },
+    {
+      "name": "B-01 方向误差 <8°（400 次采样）",
+      "ok": true,
+      "detail": "0.000°  mag<1 次数 400"
+    },
+    {
+      "name": "B-01 抬手隐藏",
+      "ok": true
+    },
+    {
+      "name": "B-03 八分钟能跑完（不崩不卡死）",
+      "ok": true,
+      "detail": "t=442.6s  用时 8794ms"
+    },
+    {
+      "name": "B-09 7:00 漏刻登场",
+      "ok": true,
+      "detail": "t=420 段存在"
+    },
+    {
+      "name": "B-09 四枚更筹",
+      "ok": true,
+      "detail": "碎 4/4, 剩余 HP 0"
+    },
+    {
+      "name": "B-06 八分钟杀量贴表（±15%）",
+      "ok": true,
+      "detail": "29173 对 31897（8.5%）"
+    },
+    {
+      "name": "B-03 伤害管线与配置误差 <1%（96 个采样点 ×3 乘区）",
+      "ok": true,
+      "detail": "0.0000%"
+    },
+    {
+      "name": "B-04 同屏峰值 ≥120",
+      "ok": true,
+      "detail": "峰值 180"
+    },
+    {
+      "name": "B-12 半径封顶 340",
+      "ok": true,
+      "detail": "终局半径 308"
+    },
+    {
+      "name": "B-06 同屏数不越 cap、后段压得满",
+      "ok": true,
+      "detail": "峰值 180（cap 180），210~390s 段内峰 179，终局 443s / on 12"
+    },
+    {
+      "name": "B-08 攻速 3 倍不丢脉冲",
+      "ok": true,
+      "detail": "40s 发射 54（理论 54）闭合 54，并发峰值 2，周期 0.733s"
+    },
+    {
+      "name": "B-08 半径不叠加、封顶 340",
+      "ok": true,
+      "detail": "40 次半径牌后 r=340.00"
+    },
+    {
+      "name": "B-13 新手局杀量 5,885 量级（±18%）",
+      "ok": true,
+      "detail": "6068 对 5885（3.1%），3 分钟跑完 t=180"
+    },
+    {
+      "name": "B-15 通关率 ≥55%（8 seed，自动巡航）",
+      "ok": true,
+      "detail": "88%  1✓ 2✓ 3✓ 4✓ 5✓ 6✓ 7✗2 8✓"
+    },
+    {
+      "name": "同 seed 同结果（可复现）",
+      "ok": true,
+      "detail": "kills 29536 / 29536"
+    }
+  ],
+  "runs": [
+    {
+      "seed": 1,
+      "won": true,
+      "reason": "boss",
+      "kills": 29173,
+      "t": 443,
+      "tokens": 4
+    },
+    {
+      "seed": 2,
+      "won": true,
+      "reason": "boss",
+      "kills": 30325,
+      "t": 457,
+      "tokens": 4
+    },
+    {
+      "seed": 3,
+      "won": true,
+      "reason": "boss",
+      "kills": 30485,
+      "t": 457,
+      "tokens": 4
+    },
+    {
+      "seed": 4,
+      "won": true,
+      "reason": "boss",
+      "kills": 29105,
+      "t": 440,
+      "tokens": 4
+    },
+    {
+      "seed": 5,
+      "won": true,
+      "reason": "boss",
+      "kills": 28908,
+      "t": 443,
+      "tokens": 4
+    },
+    {
+      "seed": 6,
+      "won": true,
+      "reason": "boss",
+      "kills": 29317,
+      "t": 440,
+      "tokens": 4
+    },
+    {
+      "seed": 7,
+      "won": false,
+      "reason": "lockedDown",
+      "kills": 30558,
+      "t": 465,
+      "tokens": 2
+    },
+    {
+      "seed": 8,
+      "won": true,
+      "reason": "boss",
+      "kills": 29402,
+      "t": 440,
+      "tokens": 4
+    }
+  ]
+}

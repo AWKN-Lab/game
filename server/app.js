@@ -372,9 +372,15 @@ function serveStatic(url, response) {
   if (pathname === '/shishu' || pathname === '/shishu/') { pathname = '/史书当刀/slice/index.html'; fromShishu = true; }
   else if (pathname.startsWith('/shishu/')) { pathname = '/史书当刀/slice/' + pathname.slice('/shishu/'.length); fromShishu = true; }
   if (fromShishu && !pathname.startsWith('/史书当刀/slice/')) return sendError(response, 403, 'FORBIDDEN', '非法路径');
+  // 一寸山河（L1 战斗线）：只有一个单文件包对外，源码、依赖与出图一律不服务。
+  let fromL1 = false;
+  if (pathname === '/yicunshanhe' || pathname === '/yicunshanhe/') {
+    pathname = '/一寸山河/Build/一寸山河-L1-战斗线.html'; fromL1 = true;
+  }
   // Restrict backend internals, deployment scripts and dotfiles from public static serving.
-  if (pathname.split('/').some((part) => part.startsWith('.')) || /^\/(?:server|deploy|scripts|tests|史书当刀)(?:\/|$)/.test(pathname)) {
-    if (!(fromShishu && pathname.startsWith('/史书当刀/slice/'))) return sendError(response, 404, 'NOT_FOUND', '资源不存在');
+  if (pathname.split('/').some((part) => part.startsWith('.')) || /^\/(?:server|deploy|scripts|tests|史书当刀|一寸山河)(?:\/|$)/.test(pathname)) {
+    const l1Ok = fromL1 && pathname === '/一寸山河/Build/一寸山河-L1-战斗线.html';
+    if (!(fromShishu && pathname.startsWith('/史书当刀/slice/')) && !l1Ok) return sendError(response, 404, 'NOT_FOUND', '资源不存在');
   }
   const target = path.resolve(ROOT_DIR, '.' + pathname);
   if (!target.startsWith(ROOT_DIR + path.sep)) return sendError(response, 403, 'FORBIDDEN', '非法路径');

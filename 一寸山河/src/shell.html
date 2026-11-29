@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#041133">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>一寸山河 · 百日｜L1 战斗线</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: #020819; overflow: hidden; overscroll-behavior: none;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    touch-action: none;
+  }
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #0a1a44 0%, #041133 60%, #020819 100%);
+  }
+  canvas { display: block; touch-action: none; user-select: none; }
+  #tip {
+    position: fixed; left: 0; right: 0; bottom: calc(6px + env(safe-area-inset-bottom));
+    text-align: center; pointer-events: none;
+    font-size: 12px; line-height: 1.6; color: rgba(239,189,138,.42);
+    padding: 0 24px;
+  }
+  /* 转屏提示：本作只做竖屏 */
+  #rotate {
+    display: none; position: fixed; inset: 0; z-index: 9;
+    background: #041133; color: #EFBD8A;
+    align-items: center; justify-content: center;
+    font-size: 15px; letter-spacing: .1em;
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #rotate { display: flex; }
+  }
+</style>
+</head>
+<body>
+<div id="rotate">请竖屏持机 · 一根拇指就够了</div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="tip">拇指按下即出摇杆 · 攻击全自动 · 唯一的按键是三选一</div>
+<script>
+/*__L1_BUNDLE__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "yicun-shanhe-l1",
+  "version": "0.3.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "一寸山河·百日 L1 战斗线：可移植战斗核心 + 单文件竖屏包 + L1→L2 事件出口",
+  "scripts": {
+    "embed": "node tools/embed_config.js",
+    "build": "node tools/embed_config.js && tsc -p tsconfig.json && node tools/build_html.js",
+    "sim": "node tools/headless.js",
+    "accept": "node tools/accept2.js",
+    "bridge": "node tools/bridge.js",
+    "test": "node tools/headless.js && node tools/accept2.js && node tools/bridge.js",
+    "serve": "node tools/serve.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

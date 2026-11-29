@@ -212,7 +212,7 @@ export function toCocosNodes(
     kind: 'Label',
     x: spec.pad,
     y: toCocosY(layout.scoreValue.y, H),
-    w: spec.scoreValueSize * 2,
+    w: Math.ceil(measure(layout.scoreValue.text, spec.scoreValueSize)) + 12,
     h: spec.scoreValueSize,
     text: layout.scoreValue.text,
     fontSize: spec.scoreValueSize,

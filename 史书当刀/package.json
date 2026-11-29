@@ -5,12 +5,12 @@
   "type": "module",
   "description": "L2 史书线：不依赖引擎的规则核心 + 浏览器切片",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "build:game": "tsc -p tsconfig.minigame.json && node tools/pack-minigame.mjs",
+    "build": "tsc -p tsconfig.json && node tools/stage-slice.mjs",
+    "build:game": "tsc -p tsconfig.minigame.json && node tools/pack-minigame.mjs && node tools/stage-slice.mjs",
     "typecheck:engine": "tsc -p tsconfig.engine.json",
     "test": "node --test \"archive/test/*.test.ts\"",
     "serve": "node tools/serve.mjs",
-    "ship": "npm run build && npm run typecheck:engine && npm run test"
+    "ship": "npm run build:game && npm run build && npm run typecheck:engine && npm run test"
   },
   "devDependencies": {
     "typescript": "5.9.3"

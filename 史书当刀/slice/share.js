@@ -14,7 +14,7 @@ export const COLLECTOR = 'http://127.0.0.1:5178/evt';
 export async function createHost(fileBase = '朔北战纪') {
   const tt = globalThis.tt;
   if (tt && typeof tt.saveImageToPhotosAlbum === 'function') {
-    const { createTtHost } = await import('../dist/platform/tt-host.js');
+    const { createTtHost } = await import('./lib/platform/tt-host.js');
     return createTtHost(tt, { fileName: `${fileBase}.png` });
   }
   return createBrowserHost(fileBase);

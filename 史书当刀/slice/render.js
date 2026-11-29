@@ -2,8 +2,8 @@
  * 浏览器侧的薄壳：绘制只在 archive/render/sheet.ts 一处（编译后 dist/render/sheet.js），
  * 这里只补浏览器才有的东西——建 canvas、等字体就绪。
  */
-import { LONG_SPEC, SHORT_SPEC, drawSheet as drawSheetBase, makeMeasure as makeMeasureBase, readyFonts } from '../dist/render/sheet.js';
-import { FONT, THEME } from '../dist/render/theme.js';
+import { LONG_SPEC, SHORT_SPEC, drawSheet as drawSheetBase, makeMeasure as makeMeasureBase, readyFonts } from './lib/render/sheet.js';
+import { FONT, THEME } from './lib/render/theme.js';
 
 export { FONT, THEME, LONG_SPEC, SHORT_SPEC, readyFonts };
 

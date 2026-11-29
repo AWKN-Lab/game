@@ -25,10 +25,10 @@
 <script type="module">
   // A-12 的对照光栅器：同一份 PageModel，一个走 drawSheet，一个只走节点规格。
   // 两边若有一处坐标换算错，diff 会立刻变大。
-  import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from '../dist/core/index.js';
-  import { LONG_SPEC } from '../dist/core/layout.js';
-  import { toCocosNodes, auditNodes } from '../dist/render/cocos-adapter.js';
-  import { drawNodes, diffCanvases } from '../dist/render/cocos-canvas.js';
+  import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from './lib/core/index.js';
+  import { LONG_SPEC } from './lib/core/layout.js';
+  import { toCocosNodes, auditNodes } from './lib/render/cocos-adapter.js';
+  import { drawNodes, diffCanvases } from './lib/render/cocos-canvas.js';
   import { drawSheet, makeMeasure, readyFonts } from './render.js';
 
   const id = new URLSearchParams(location.search).get('pick') ?? 'example';

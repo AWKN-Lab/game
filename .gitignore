@@ -59,6 +59,7 @@ scripts/_tmp_*.mjs
 # === 史书当刀（L2 史书线子工程）本地产物 ===
 史书当刀/dist-cjs/
 史书当刀/out/
+史书当刀/slice/lib/
 史书当刀/prototype/_sim.js.map
 
 # === 设计：本仓库定位为源码 + 资源；不要把发布产物（zip/tar.gz）入仓 ===

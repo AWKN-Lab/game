@@ -2,8 +2,8 @@
  * 只画一张 750×2000 长图的极简页：给 headless 截图与出片计时用。
  * ?pick=example / strict / slant / floor / edge79 / avoid / rumor / none / end92
  */
-import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from '../dist/core/index.js';
-import { LONG_SPEC } from '../dist/core/layout.js';
+import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from './lib/core/index.js';
+import { LONG_SPEC } from './lib/core/layout.js';
 import { drawSheet, readyFonts } from './render.js';
 
 const params = new URLSearchParams(location.search);

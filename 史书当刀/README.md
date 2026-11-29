@@ -6,13 +6,13 @@
 
 ```bash
 npm install
-npm run build            # tsc → dist/
+npm run build            # tsc → dist/，再摊进 slice/lib/（对外只用 slice/）
 npm test                 # 60 项单测
 npm run serve            # http://127.0.0.1:5173/slice/index.html
 node tools/collector.mjs # 另开一口 5178，收埋点，GET /stats 看分享率
 ```
 
-`npm run ship` 等于 build + `typecheck:engine` + test。引擎组件靠 `engine/cocos/cc-stub.d.ts` 进 tsc，桩里没有的枚举（比如 `VerticalAlign.BASELINE`）编不过。
+`npm run ship` 等于 `build:game` + build + `typecheck:engine` + test。引擎组件靠 `engine/cocos/cc-stub.d.ts` 进 tsc，桩里没有的枚举（比如 `VerticalAlign.BASELINE`）编不过。
 
 ## 并入 game（时空剧场）之后
 
@@ -20,6 +20,7 @@ node tools/collector.mjs # 另开一口 5178，收埋点，GET /stats 看分享�
 
 - 父项目起服务：`cd .. && npm start`（默认 8787），入口在首页侧栏「史书当刀」，直达 `http://127.0.0.1:8787/shishu/`。
 - 路由只对外暴露 `slice/`，`/史书当刀/archive|dist|node_modules|out` 一律 404（`server/app.js` 的 `serveStatic`）。
+- **slice 必须自洽**：页面只 import `./lib/...`，由 `tools/stage-slice.mjs` 把建好的 `dist/` 与小游戏 `game.js` 摊成 `slice/lib/`（53 个文件，已 gitignore）。源码不进网页、也不靠 `../dist` 这类越界路径——`/shishu` 路由不放行它们，页面会当场 404。
 - 切片的本地调试仍可用 `npm run serve`（5173），改完再回 `/shishu/` 复核。
 - 文档与素材已归位：`docs/`（GDD、三份开发计划、复盘、前置包、决策台账）、`config/`（platform.json、game_config.v0.1.json）、`assets/`（图标与截图）、`prototype/`（十二格切片与无头模拟）。
 
@@ -31,6 +32,7 @@ archive/render/      绘制层 sheet.ts（浏览器与小游戏同一份）+ 主
 archive/platform/    分享与埋点：注入式宿主 + 抖音 tt 宿主；L1 → L2 入口（node_copy / run_end）
 archive/test/        node --test，60 项
 slice/               浏览器切片：index 整页、sheet 短页、export 长图、cocos/cocos-sim 节点对照、sharetest 存图分享、ttgame-test 小游戏入口假 tt 全链路
+slice/lib/           由 stage-slice.mjs 摊进来的运行时（dist 产物 + game.js），对外只走这里；生成物，不入仓
 slice/fonts/         子集字形表与 ShuobeiKai.woff2（108,768 B / 836 字）
 engine/cocos/        SheetMount 组件（Cocos Creator 3.8，真挂 Label / Graphics）+ 引擎用 ShuobeiKai.ttf
 minigame/            抖音小游戏包：单文件 game.js + 字体 + 工程配置，可直接导入开发者工具

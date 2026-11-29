@@ -25,7 +25,7 @@
 <div id="bench" style="position: absolute; left: -9999px"></div>
 <script type="module">
   // 只画一张 750×1334 短页，给 headless 截图与「不滚动看完」验收用。
-  import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from '../dist/core/index.js';
+  import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from './lib/core/index.js';
   import { renderShortPage, readyFonts } from './render.js';
 
   const params = new URLSearchParams(location.search);

@@ -19,8 +19,8 @@
 <script type="module">
   // 用真宿主（浏览器 API + 本地收集器）跑一遍：曝光 → 存图 → 分享。
   // ?auto=1 时不等点击，供无头截图核对；真人点按钮时才走用户手势下的下载。
-  import { buildPage, runOfPreset, resolveName, mulberry32 } from '../dist/core/index.js';
-  import { createArchiveShare } from '../dist/platform/share.js';
+  import { buildPage, runOfPreset, resolveName, mulberry32 } from './lib/core/index.js';
+  import { createArchiveShare } from './lib/platform/share.js';
   import { renderLongImage, readyFonts } from './render.js';
 
   await readyFonts();

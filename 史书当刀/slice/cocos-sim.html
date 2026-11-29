@@ -24,11 +24,11 @@
   // 这一版不再直接吃 CocosNodeSpec，而是走 toCocosNodePlan 之后的引擎语义：
   // 节点有中心位置、尺寸、锚点；Label 在自己框里按 horizontalAlign 排；Graphics 从左下画。
   // 这样能验出「规格 → 引擎节点」这一层有没有把锚点或基线搞反。
-  import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from '../dist/core/index.js';
-  import { LONG_SPEC } from '../dist/core/layout.js';
-  import { toCocosNodes } from '../dist/render/cocos-adapter.js';
-  import { toCocosNodePlan, baselineOf } from '../dist/render/cocos-mount.js';
-  import { diffCanvases } from '../dist/render/cocos-canvas.js';
+  import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from './lib/core/index.js';
+  import { LONG_SPEC } from './lib/core/layout.js';
+  import { toCocosNodes } from './lib/render/cocos-adapter.js';
+  import { toCocosNodePlan, baselineOf } from './lib/render/cocos-mount.js';
+  import { diffCanvases } from './lib/render/cocos-canvas.js';
   import { drawSheet, makeMeasure, readyFonts, FONT } from './render.js';
 
   const id = new URLSearchParams(location.search).get('pick') ?? 'example';

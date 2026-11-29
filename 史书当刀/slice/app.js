@@ -10,7 +10,7 @@ import {
   resolveName,
   skipName,
   mulberry32,
-} from '../dist/core/index.js';
+} from './lib/core/index.js';
 import { readyFonts, renderLongImage, renderShortPage } from './render.js';
 
 const OPTIONS = [

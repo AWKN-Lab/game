@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>朔北战纪 · 史书线切片</title>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div class="shell">
+  <aside class="panel">
+    <header class="brand">
+      <div class="brand-kicker">L2 · 史书线</div>
+      <h1>朔北战纪</h1>
+      <p class="brand-sub">十二格记事 · 证分 · 印 · 一页可示人</p>
+    </header>
+
+    <section class="block">
+      <div class="block-title">取一条路径</div>
+      <div class="presets" id="presets"></div>
+      <p class="hint" id="preset-note"></p>
+    </section>
+
+    <section class="block">
+      <div class="block-title">记事十二格</div>
+      <div class="grid" id="grid"></div>
+      <p class="hint">双源 2 分 · 单源 1 分 · 传闻 0.5 分 · 阙如 0 分。只有带传闻的格才能采信传闻。</p>
+    </section>
+
+    <section class="block">
+      <div class="block-title">落款</div>
+      <div class="name-row">
+        <input id="name" type="text" maxlength="8" placeholder="2–6 字，可留空" />
+        <button class="ghost" id="name-default">默认</button>
+        <button class="ghost" id="name-skip">佚名</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-title">史库 <span class="count" id="codex-count"></span></div>
+      <div class="codex" id="codex"></div>
+    </section>
+
+    <footer class="actions">
+      <div class="stat" id="stat"></div>
+      <div class="btn-row">
+        <button class="primary" id="save">存长图 750×2000</button>
+        <button class="ghost" id="second">下一局</button>
+      </div>
+      <p class="hint" id="timing"></p>
+    </footer>
+  </aside>
+
+  <main class="stage">
+    <div class="paper">
+      <canvas id="page" width="750" height="1334"></canvas>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

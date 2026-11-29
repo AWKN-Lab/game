@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<title>小游戏入口 · 假 tt 全链路</title>
+<style>
+  @font-face {
+    font-family: "ShuobeiKai";
+    src: url("./fonts/ShuobeiKai.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: block;
+  }
+  html, body { margin: 0; background: #14130f; color: #e8e2d4; font: 13px/1.6 system-ui, sans-serif; }
+  #panel { padding: 16px 20px; }
+  #panel b { color: #f4ecdb; }
+  #stage { display: flex; gap: 16px; padding: 0 20px 20px; }
+  canvas { width: 375px; height: 1000px; border: 1px solid #2c2823; }
+</style>
+<body>
+<div id="panel"><p id="bench">跑 minigame/game.js …</p></div>
+<div id="stage"></div>
+<script>
+  // 假 tt：createCanvas 给一块真画布，toTempFilePathSync 现编 PNG，其余三个接口记账。
+  window.__ttCalls = [];
+  window.tt = {
+    createCanvas() {
+      const c = document.createElement('canvas');
+      c.toTempFilePathSync = () => {
+        const url = c.toDataURL('image/png');
+        window.__ttPng = url;
+        window.__ttCalls.push({ api: 'toTempFilePathSync', bytes: url.length });
+        return 'ttfile://user/shuobei.png';
+      };
+      window.__ttCanvas = c;
+      return c;
+    },
+    loadFont(path) {
+      window.__ttCalls.push({ api: 'loadFont', path });
+      return 'ShuobeiKai';
+    },
+    saveImageToPhotosAlbum(o) {
+      window.__ttCalls.push({ api: 'saveImageToPhotosAlbum', filePath: o.filePath });
+      o.success && o.success();
+    },
+    shareAppMessage(o) {
+      window.__ttCalls.push({ api: 'shareAppMessage', title: o.title, imageUrl: o.imageUrl });
+      o.success && o.success();
+    },
+    reportAnalytics(name, props) {
+      window.__ttCalls.push({ api: 'reportAnalytics', name, score: props.score });
+    },
+    env: { USER_DATA_PATH: 'ttfile://user' },
+  };
+</script>
+<script type="module">
+  // 字体先就绪，再跑入口：真机上 loadFont 是同步的，浏览器里得先等 @font-face
+  await document.fonts.load('40px "ShuobeiKai"', '史书证阙疑');
+  await document.fonts.ready;
+  const s = document.createElement('script');
+  s.src = '../minigame/game.js';
+  s.onerror = () => { document.getElementById('bench').textContent = '入口脚本没加载上'; };
+  document.head.appendChild(s);
+
+  // 入口是普通脚本，加载后才会挂 __shuobeiBoot：等它出现，别抢跑
+  const deadline = Date.now() + 8000;
+  while (!window.__shuobeiBoot && !window.__shuobeiBootError && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  if (window.__shuobeiBootError) {
+    document.getElementById('bench').innerHTML = `<b style="color:#e6a79f">入口报错</b><br><span style="color:#9c9384">${String(window.__shuobeiBootError).slice(0, 800)}</span>`;
+    throw new Error(window.__shuobeiBootError);
+  }
+
+  const done = await window.__shuobeiBoot;
+  const calls = window.__ttCalls;
+  const png = window.__ttPng ?? '';
+  const bytes = Math.round((png.length - png.indexOf(',') - 1) * 3 / 4);
+
+  const strip = calls.map((c) => (c.name ? `${c.api}(${c.name})` : c.api)).join(' → ');
+  const msText = done.renderMs < 1 ? '&lt;1（headless 虚拟时钟不推进）' : `${done.renderMs} ms`;
+  document.getElementById('bench').innerHTML =
+    `<b>出页</b> ${msText}　<b>字体</b> ${done.family}　` +
+    `<b>存相册</b> ${done.saveState}　<b>分享</b> ${done.shareState}<br>` +
+    `<b>PNG</b> ${window.__ttCanvas.width}×${window.__ttCanvas.height}，${bytes} B<br>` +
+    `<span style="color:#9c9384">${strip}</span>`;
+  document.getElementById('panel').insertAdjacentHTML('beforeend',
+    `<p style="color:#9c9384">证 ${window.__shuobei.page.score.value} · ${window.__shuobei.page.tierLabel}　` +
+    `双源 ${window.__shuobei.page.counts.dual}　传闻 ${window.__shuobei.page.counts.rumor}</p>`);
+
+  window.__ttCanvas.style.cssText = 'width:375px;height:1000px;border:1px solid #2c2823';
+  document.getElementById('stage').appendChild(window.__ttCanvas);
+
+  document.body.dataset.ms = String(done.renderMs);
+  document.body.dataset.save = done.saveState;
+  document.body.dataset.share = done.shareState;
+  document.body.dataset.bytes = String(bytes);
+  document.body.dataset.calls = String(calls.length);
+  globalThis.__ttgame = { done, calls, bytes };
+</script>
+</body>
+</html>

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>一寸山河 · 百日｜切片原型</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #041133; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; box-shadow: 0 0 80px rgba(0,0,0,.6); }
+  #tip { position: fixed; left: 0; right: 0; bottom: 10px; text-align: center;
+         font: 12px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+         color: rgba(239,189,138,.45); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="tip">拇指按下即生成摇杆 · 攻击全自动 · 唯一按键是三选一</div>
+<script>
+(function () {
+  "use strict";
+  var W = 750, H = 1334;
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+
+  var C = {
+    bg0: "#041133", bg1: "#0a1a44",
+    bronze: "#EFBD8A", bronzeDim: "rgba(239,189,138,.35)",
+    ink: "#16204a", paper: "#EFE6D2",
+    locust: "#8FA36B", flood: "#5C86B0", ember: "#C4623F",
+    red: "#B4472F"
+  };
+
+  // ---- 与 Config/game_config.v0.1.json 同源 ----
+  var CURVE = {
+    hpBase: 40, hpGrowth: 1.15,
+    nPoints: [[0, 25], [120, 60], [240, 110], [360, 160], [480, 180]],
+    ttkPoints: [[0, 0.6], [120, 1.0], [240, 1.6], [360, 2.1], [480, 2.4]],
+    xpPerKill: 0.08, lvlBase: 25, lvlGrowth: 1.1
+  };
+  var DURATION = 480;
+  var RUMORS = [
+    ["袁慰亭夜谈", "《戊戌日记》自述"], ["狱壁诗", "《清议报》刊本"],
+    ["衣带诏", "康有为刊布本"], ["鹤顶血", "药铺口传"],
+    ["六君子名录", "坊间名录"], ["天津阅兵", "衙役口传"],
+    ["老佛爷", "太监口语"], ["康圣人", "保皇会宣传"],
+    ["四国合邦", "弹章转述"], ["昭信票", "市面票据"],
+    ["珍妃井", "宫人私语"], ["漏刻", "钦天监口传"]
+  ];
+  var NAMES = ["康广仁", "杨深秀", "谭嗣同", "林旭", "杨锐", "刘光第"];
+  var DOCS = ["诏书", "奏折", "邸报", "章程", "密札", "账册"];
+
+  function lerp(x, pts) {
+    for (var i = 0; i < pts.length - 1; i++) {
+      if (x <= pts[i + 1][0]) {
+        var a = pts[i], b = pts[i + 1];
+        return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+      }
+    }
+    return pts[pts.length - 1][1];
+  }
+  function hpAt(s) { return CURVE.hpBase * Math.pow(CURVE.hpGrowth, s / 60); }
+  function nAt(s) { return lerp(s, CURVE.nPoints); }
+  function ttkAt(s) { return lerp(s, CURVE.ttkPoints); }
+  function dpsAt(s) { return (nAt(s) / ttkAt(s)) * hpAt(s); }
+
+  // ---- 状态 ----
+  var S = null;
+
+  function reset() {
+    S = {
+      t: 0, running: true, paused: false, over: false, won: false,
+      shake: 0, hurtCd: 0, flash: 0, sinceHit: 0,
+      player: { x: W / 2, y: H * 0.62, r: 17, hp: 300, maxhp: 300, dx: 0, dy: -1 },
+      enemies: [], shots: [], parts: [], floats: [],
+      nodes: [], namesDone: 0, docsDone: 0, nodeTimer: 40,
+      xp: 0, kills: 0, level: 1, need: 25, cum: 0,
+      cells: { dual: 0, single: 0, rumor: 0, blank: 12 },
+      rumorsUsed: 0, rumorIdx: 0,
+      weaponLv: 1, netR: 260, netMul: 1, atk: 1,
+      netTimer: 1.2, net: null, spawnAcc: 0,
+      boss: null, bossSpawned: false,
+      cards: null, pending: 0, picked: [],
+      rng: 12345
+    };
+  }
+
+  function rand() {
+    S.rng = (S.rng * 1103515245 + 12345) & 0x7fffffff;
+    return S.rng / 0x7fffffff;
+  }
+  function rnd(a, b) { return a + (b - a) * rand(); }
+
+  // ---- 画布 ----
+  var scale = 1, dpr = 1;
+  function resize() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    scale = Math.min(vw / W, vh / H);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * scale * dpr);
+    cv.height = Math.round(H * scale * dpr);
+    cv.style.width = Math.round(W * scale) + "px";
+    cv.style.height = Math.round(H * scale) + "px";
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", resize);
+
+  function toLocal(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+  }
+
+  // ---- 输入：跟手摇杆 ----
+  var stick = { active: false, ox: 0, oy: 0, x: 0, y: 0, id: null };
+
+  function down(e) {
+    if (S.cards) { pickCard(toLocal(e)); return; }
+    if (S.over) { reset(); return; }
+    stick.active = true; stick.id = e.pointerId;
+    var p = toLocal(e);
+    stick.ox = p.x; stick.oy = p.y; stick.x = p.x; stick.y = p.y;
+  }
+  function move(e) {
+    if (!stick.active || e.pointerId !== stick.id) return;
+    var p = toLocal(e);
+    stick.x = p.x; stick.y = p.y;
+    var dx = p.x - stick.ox, dy = p.y - stick.oy;
+    var len = Math.hypot(dx, dy);
+    if (len > 6) { S.player.dx = dx / len; S.player.dy = dy / len; }
+  }
+  function up(e) {
+    if (e.pointerId !== stick.id) return;
+    stick.active = false; stick.id = null;
+  }
+  cv.addEventListener("pointerdown", down);
+  cv.addEventListener("pointermove", move);
+  cv.addEventListener("pointerup", up);
+  cv.addEventListener("pointercancel", up);
+
+  // ---- 三选一 ----
+  function upgrade() {
+    S.level += 1;
+    S.cum += S.need;
+    S.need = CURVE.lvlBase * Math.pow(CURVE.lvlGrowth, S.level - 1);
+    S.pending += 1;
+    if (!S.cards) openCards();
+  }
+
+  function openCards() {
+    S.paused = true;
+    var list = [];
+    if (S.weaponLv < 6) list.push({ type: "weapon", lv: S.weaponLv + 1 });
+    list.push({ type: rand() < 0.5 ? "radius" : "power" });
+    list.push({ type: "passive" });
+    var rumor = RUMORS[S.rumorIdx % RUMORS.length];
+    S.rumorIdx += 1;
+    list.push({ type: "rumor", name: rumor[0], src: rumor[1] });
+    // 洗牌后取三张，保证传闻卡必在其中
+    var rumorCard = list.pop();
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    }
+    S.cards = [list[0], list[1], rumorCard];
+  }
+
+  var CARD_RECTS = [];
+  function pickCard(p) {
+    for (var i = 0; i < CARD_RECTS.length; i++) {
+      var r = CARD_RECTS[i];
+      if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) {
+        apply(S.cards[i]); break;
+      }
+    }
+    S.cards = null;
+    S.pending -= 1;
+    if (S.pending > 0) { setTimeout(openCards, 120); } else { S.paused = false; }
+  }
+
+  function apply(c) {
+    S.picked.push(c);
+    if (c.type === "weapon") {
+      S.weaponLv = c.lv;
+    } else if (c.type === "radius") {
+      S.netR = Math.min(340, S.netR * 1.1);
+    } else if (c.type === "power") {
+      S.netMul *= 1.15;
+    } else if (c.type === "passive") {
+      S.atk *= 1.15;
+    } else if (c.type === "rumor") {
+      S.netMul = Math.min(1.8, S.netMul + 0.25);   // 加法封顶，避免十二张传闻滚成怪物
+      S.rumorsUsed += 1; S.player.hp = S.player.maxhp;
+      if (S.cells.blank > 0) { S.cells.rumor += 1; S.cells.blank -= 1; }
+    }
+  }
+
+  // ---- 刷怪 ----
+  function spawnEnemy() {
+    var s = S.t;
+    var hp = hpAt(s);
+    var kind = rand() < 0.62 ? "locust" : (rand() < 0.6 ? "flood" : "ember");
+    var edge = Math.floor(rand() * 4);
+    var m = 40;
+    var x, y;
+    if (edge === 0) { x = rnd(0, W); y = -m; }
+    else if (edge === 1) { x = W + m; y = rnd(0, H); }
+    else if (edge === 2) { x = rnd(0, W); y = H + m; }
+    else { x = -m; y = rnd(0, H); }
+    var sp = kind === "locust" ? 104 : kind === "flood" ? 72 : 148;
+    var r = kind === "locust" ? 11 : kind === "flood" ? 16 : 9;
+    S.enemies.push({
+      x: x, y: y, r: r, kind: kind, hp: hp, max: hp,
+      speed: sp * (1 + s / 900), pull: 0, px: x, py: y
+    });
+  }
+
+  function spawnBoss() {
+    S.bossSpawned = true;
+    S.boss = { x: W / 2, y: 180, r: 54, hp: 121440, max: 121440, dir: 1 };
+    S.floats.push({ x: W / 2, y: 300, txt: "漏刻", life: 2.6, big: true });
+  }
+
+  // ---- 更新 ----
+  function update(dt) {
+    S.t += dt;
+    if (S.t >= DURATION) {
+      S.over = true;
+      S.won = !S.boss || S.boss.hp <= 0;   // 漏刻没停下，就不算抄完
+      return;
+    }
+
+    // 玩家移动
+    var p = S.player;
+    var sp = stick.active ? 300 : 0;
+    p.x += p.dx * sp * dt * (stick.active ? 1 : 0);
+    p.y += p.dy * sp * dt * (stick.active ? 1 : 0);
+    p.x = Math.max(24, Math.min(W - 24, p.x));
+    p.y = Math.max(160, Math.min(H - 40, p.y));
+    if (S.hurtCd > 0) S.hurtCd -= dt;
+    S.sinceHit += dt;
+    if (S.sinceHit > 3 && p.hp < p.maxhp) {
+      p.hp = Math.min(p.maxhp, p.hp + 5 * dt);   // 脱离接触三秒后开始缓回
+    }
+
+    // 刷怪：按击杀率补怪，让同屏自然贴合 N = λ × TTK
+    var lam = nAt(S.t) / ttkAt(S.t);
+    S.spawnAcc += lam * dt;
+    while (S.spawnAcc >= 1 && S.enemies.length < 260) {
+      spawnEnemy();
+      S.spawnAcc -= 1;
+    }
+
+    // 收网
+    S.netTimer -= dt;
+    if (S.netTimer <= 0) {
+      S.netTimer = Math.max(1.1, 2.2 / S.atk);
+      var behind = { x: p.x - p.dx * 70, y: p.y - p.dy * 70 };
+      var share = 0.4 + 0.12 * (S.weaponLv - 1);
+      var dmg = share * dpsAt(S.t) * 2.2 * Math.min(2, S.netMul);
+      S.net = { x: behind.x, y: behind.y, r: S.netR, t: 0, dmg: dmg, closed: false };
+      S.shake = 6;
+    }
+    if (S.net) {
+      S.net.t += dt;
+      if (S.net.t < 0.6) {
+        // 聚怪
+        for (var k = 0; k < S.enemies.length; k++) {
+          var en = S.enemies[k];
+          var d = Math.hypot(en.x - S.net.x, en.y - S.net.y);
+          if (d < S.net.r + 40) {
+            en.x += (S.net.x - en.x) * 0.06;
+            en.y += (S.net.y - en.y) * 0.06;
+          }
+        }
+      } else if (!S.net.closed) {
+        S.net.closed = true;
+        S.shake = 11;
+        for (var m2 = S.enemies.length - 1; m2 >= 0; m2--) {
+          var e2 = S.enemies[m2];
+          if (Math.hypot(e2.x - S.net.x, e2.y - S.net.y) <= S.net.r) {
+            e2.hp -= S.net.dmg;
+            if (e2.hp <= 0) kill(m2);
+          }
+        }
+        if (S.boss && Math.hypot(S.boss.x - S.net.x, S.boss.y - S.net.y) < S.net.r + 40) {
+          S.boss.hp -= S.net.dmg * 0.25;
+          if (S.boss.hp <= 0) { S.over = true; S.won = true; }
+        }
+      }
+      if (S.net.t > 1.2) S.net = null;
+    }
+
+    // 敌人
+    for (var n2 = S.enemies.length - 1; n2 >= 0; n2--) {
+      var e3 = S.enemies[n2];
+      var ax = p.x - e3.x, ay = p.y - e3.y;
+      var len = Math.hypot(ax, ay) || 1;
+      e3.x += (ax / len) * e3.speed * dt;
+      e3.y += (ay / len) * e3.speed * dt;
+      if (len < e3.r + p.r && S.hurtCd <= 0 && !S.god) {
+        p.hp -= 2; S.hurtCd = 0.6; S.flash = 0.18; S.shake = 4; S.sinceHit = 0;
+        if (p.hp <= 0) { p.hp = 0; S.over = true; S.won = false; }
+      }
+    }
+
+    // Boss
+    if (S.t >= 420 && !S.bossSpawned) spawnBoss();
+    if (S.boss) {
+      S.boss.y += S.boss.dir * 34 * dt;
+      if (S.boss.y > 260 || S.boss.y < 110) S.boss.dir *= -1;
+      if (rand() < 0.02) spawnEnemy();
+    }
+
+    // 文书点：前六个是名字，后六个是卷宗；都算「双源」
+    if (S.namesDone < 6 || S.docsDone < 6) {
+      S.nodeTimer -= dt;
+      if (S.nodeTimer <= 0) {
+        S.nodeTimer = 40;
+        var isName = S.namesDone < 6;
+        S.nodes.push({
+          x: rnd(90, W - 90), y: rnd(300, H - 160), r: 26, dwell: 0, done: false,
+          kind: isName ? "name" : "doc",
+          label: isName ? NAMES[S.namesDone] : DOCS[S.docsDone]
+        });
+      }
+    }
+    for (var q = S.nodes.length - 1; q >= 0; q--) {
+      var nd = S.nodes[q];
+      if (nd.done) continue;
+      if (Math.hypot(nd.x - p.x, nd.y - p.y) < nd.r + p.r) {
+        nd.dwell += dt;
+        if (nd.dwell >= 0.6) {
+          nd.done = true;
+          if (nd.kind === "name") S.namesDone += 1; else S.docsDone += 1;
+          S.cells.dual = S.namesDone + S.docsDone;
+          S.cells.blank = Math.max(0, 12 - S.cells.dual - S.cells.rumor - S.cells.single);
+          S.floats.push({ x: nd.x, y: nd.y - 30, txt: (nd.kind === "name" ? "抄：" : "录：") + nd.label, life: 1.4 });
+        }
+      } else {
+        nd.dwell = Math.max(0, nd.dwell - dt * 0.6);
+      }
+    }
+
+    // 特效衰减
+    if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 26);
+    if (S.flash > 0) S.flash = Math.max(0, S.flash - dt);
+    for (var f = S.parts.length - 1; f >= 0; f--) {
+      var pt = S.parts[f];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+      if (pt.life <= 0) S.parts.splice(f, 1);
+    }
+    for (var g = S.floats.length - 1; g >= 0; g--) {
+      S.floats[g].life -= dt;
+      S.floats[g].y -= 26 * dt;
+      if (S.floats[g].life <= 0) S.floats.splice(g, 1);
+    }
+  }
+
+  function kill(idx) {
+    var e = S.enemies[idx];
+    S.enemies.splice(idx, 1);
+    for (var i = 0; i < 4; i++) {
+      S.parts.push({
+        x: e.x, y: e.y, vx: rnd(-90, 90), vy: rnd(-90, 90),
+        life: rnd(0.3, 0.6), c: C.bronze, r: rnd(1.5, 3.5)
+      });
+    }
+    S.xp += CURVE.xpPerKill;
+    S.kills += 1;
+    while (S.xp >= S.cum + S.need) upgrade();
+  }
+
+  // ---- 绘制 ----
+  function drawBg() {
+    var g = ctx.createRadialGradient(W / 2, H * 0.55, 80, W / 2, H * 0.55, H * 0.85);
+    g.addColorStop(0, C.bg1);
+    g.addColorStop(1, C.bg0);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(239,189,138,.06)";
+    ctx.lineWidth = 1;
+    for (var y = 0; y < H; y += 84) {
+      ctx.beginPath();
+      ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    for (var x = 0; x < W; x += 84) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+  }
+
+  function drawPlayer() {
+    var p = S.player;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.shadowColor = C.bronze;
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = C.bronze;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = C.bg0;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r - 6, 0, Math.PI * 2);
+    ctx.fill();
+    // 朝向
+    ctx.strokeStyle = C.bronze;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(p.dx * 12, p.dy * 12);
+    ctx.lineTo(p.dx * 34, p.dy * 34);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawEnemies() {
+    for (var i = 0; i < S.enemies.length; i++) {
+      var e = S.enemies[i];
+      ctx.fillStyle = e.kind === "locust" ? C.locust : e.kind === "flood" ? C.flood : C.ember;
+      if (e.kind === "locust") {
+        ctx.beginPath();
+        ctx.moveTo(e.x, e.y - e.r);
+        ctx.lineTo(e.x + e.r, e.y + e.r * 0.8);
+        ctx.lineTo(e.x - e.r, e.y + e.r * 0.8);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawNet() {
+    if (!S.net) return;
+    var n = S.net;
+    var k = Math.min(1, n.t / 0.6);
+    ctx.save();
+    ctx.globalAlpha = n.closed ? Math.max(0, 1 - (n.t - 0.6) / 0.6) : 1;
+    ctx.strokeStyle = C.bronze;
+    ctx.lineWidth = n.closed ? 5 : 2.5;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r * (n.closed ? 1.12 : (0.78 + 0.22 * k)), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha *= 0.5;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r * (n.closed ? 1.24 : (0.6 + 0.2 * k)), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawNodes() {
+    for (var i = 0; i < S.nodes.length; i++) {
+      var nd = S.nodes[i];
+      if (nd.done) continue;
+      ctx.save();
+      ctx.strokeStyle = C.paper;
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(nd.x - 18, nd.y - 12, 36, 24);
+      ctx.fillStyle = C.paper;
+      ctx.globalAlpha = 0.12;
+      ctx.fillRect(nd.x - 18, nd.y - 12, 36, 24);
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = C.paper;
+      ctx.font = "13px serif";
+      ctx.textAlign = "center";
+      ctx.fillText(nd.kind === "name" ? "文书" : nd.label, nd.x, nd.y + 5);
+      if (nd.dwell > 0) {
+        ctx.fillStyle = C.bronze;
+        ctx.fillRect(nd.x - 18, nd.y + 15, 36 * (nd.dwell / 0.6), 3);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawBoss() {
+    if (!S.boss) return;
+    var b = S.boss;
+    ctx.save();
+    ctx.fillStyle = "rgba(180,71,47,.85)";
+    ctx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+    ctx.strokeStyle = C.bronze;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+    ctx.fillStyle = C.paper;
+    ctx.font = "22px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("漏", b.x, b.y + 8);
+    ctx.restore();
+    // 血条
+    ctx.fillStyle = "rgba(0,0,0,.5)";
+    ctx.fillRect(60, 96, W - 120, 10);
+    ctx.fillStyle = C.red;
+    ctx.fillRect(60, 96, (W - 120) * Math.max(0, b.hp / b.max), 10);
+  }
+
+  function drawParticles() {
+    for (var i = 0; i < S.parts.length; i++) {
+      var p = S.parts[i];
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.c;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawFloats() {
+    ctx.textAlign = "center";
+    for (var i = 0; i < S.floats.length; i++) {
+      var f = S.floats[i];
+      ctx.globalAlpha = Math.min(1, f.life);
+      ctx.fillStyle = f.big ? C.bronze : C.paper;
+      ctx.font = f.big ? "34px serif" : "15px serif";
+      ctx.fillText(f.txt, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawHud() {
+    var g = ctx.createLinearGradient(0, 0, 0, 150);
+    g.addColorStop(0, "rgba(4,17,51,.92)");
+    g.addColorStop(1, "rgba(4,17,51,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, 150);
+
+    var mm = Math.floor(S.t / 60), ss = Math.floor(S.t % 60);
+    var clock = (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+    ctx.textAlign = "left";
+    ctx.fillStyle = C.bronze;
+    ctx.font = "26px serif";
+    ctx.fillText(clock, 34, 52);
+    ctx.font = "13px serif";
+    ctx.fillStyle = "rgba(239,189,138,.6)";
+    ctx.fillText("光绪二十四年 · 京师", 34, 92);
+
+    // 血条
+    var hpw = 200;
+    ctx.fillStyle = "rgba(255,255,255,.12)";
+    ctx.fillRect(34, 104, hpw, 6);
+    ctx.fillStyle = S.player.hp < 40 ? C.red : C.bronze;
+    ctx.fillRect(34, 104, hpw * (S.player.hp / S.player.maxhp), 6);
+
+    // 证与等级
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(239,189,138,.75)";
+    ctx.font = "14px serif";
+    ctx.fillText("证 " + zhengNow(), W - 34, 52);
+    ctx.fillText("收网 Lv" + S.weaponLv + " · " + S.level + " 级", W - 34, 92);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(239,189,138,.35)";
+    ctx.font = "12px serif";
+    ctx.fillText("双源 " + S.cells.dual + " · 单源 " + S.cells.single + " · 传闻 " + S.cells.rumor + " · 空白 " + S.cells.blank, W / 2, 142);
+  }
+
+  function zhengNow() {
+    var pts = S.cells.dual * 2 + S.cells.single * 1 + S.cells.rumor * 0.5;
+    var z = pts / 24 * 100 - 5 * S.rumorsUsed;
+    return Math.max(0, Math.round(z));
+  }
+
+  function drawStick() {
+    if (!stick.active) return;
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = C.bronze;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(stick.ox, stick.oy, 62, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.9;
+    var dx = stick.x - stick.ox, dy = stick.y - stick.oy;
+    var len = Math.hypot(dx, dy) || 1;
+    var kx = stick.ox + dx / len * 40, ky = stick.oy + dy / len * 40;
+    ctx.fillStyle = C.bronze;
+    ctx.beginPath();
+    ctx.arc(kx, ky, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCards() {
+    if (!S.cards) return;
+    ctx.fillStyle = "rgba(4,17,51,.86)";
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center";
+    ctx.fillStyle = C.bronze;
+    ctx.font = "24px serif";
+    ctx.fillText("三选一 · 第 " + S.level + " 级", W / 2, 250);
+    ctx.font = "13px serif";
+    ctx.fillStyle = "rgba(239,189,138,.55)";
+    ctx.fillText("传闻卡很好用，代价记在史书上", W / 2, 282);
+
+    CARD_RECTS = [];
+    for (var i = 0; i < 3; i++) {
+      var c = S.cards[i];
+      var x = 46 + i * 236, y = 360, w = 200, h = 300;
+      CARD_RECTS.push({ x: x, y: y, w: w, h: h });
+      var rumor = c.type === "rumor";
+      ctx.fillStyle = rumor ? "rgba(180,71,47,.16)" : "rgba(239,189,138,.08)";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = rumor ? "rgba(180,71,47,.7)" : "rgba(239,189,138,.5)";
+      ctx.lineWidth = rumor ? 2 : 1;
+      ctx.strokeRect(x, y, w, h);
+      if (rumor) {
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        ctx.strokeStyle = C.red;
+        ctx.strokeRect(x - 3, y - 3, w + 6, h + 6);
+        ctx.restore();
+      }
+      var title = cardTitle(c);
+      ctx.fillStyle = rumor ? "#E2A08B" : C.paper;
+      ctx.font = "20px serif";
+      ctx.fillText(title, x + w / 2, y + 112);
+      ctx.font = "13px serif";
+      ctx.fillStyle = "rgba(239,230,210,.62)";
+      wrap(cardBody(c), x + w / 2, y + 150, w - 30, 22);
+      if (rumor) {
+        ctx.fillStyle = "rgba(180,71,47,.85)";
+        ctx.fillText("传闻 · 来源：" + c.src, x + w / 2, y + h - 46);
+        ctx.fillStyle = "rgba(180,71,47,.7)";
+        ctx.fillText("采信 → 证 −1", x + w / 2, y + h - 24);
+      } else {
+        ctx.fillStyle = "rgba(239,189,138,.5)";
+        ctx.fillText("档案可核", x + w / 2, y + h - 24);
+      }
+    }
+  }
+
+  function cardTitle(c) {
+    if (c.type === "weapon") return "围三阙一 Lv" + c.lv;
+    if (c.type === "radius") return "阙口 +10%";
+    if (c.type === "power") return "笔锋 +15%";
+    if (c.type === "passive") return "袖手 +15% 攻速";
+    return c.name;
+  }
+  function cardBody(c) {
+    if (c.type === "weapon") {
+      var t = ["身后留缺口，怪往缺口挤", "缺口加宽，聚拢更快", "阙口带缓速，边沿更利",
+               "收网瞬间追加一次收割", "可开第二个阙口", "阙合：双阙闭合，三倍收割"];
+      return t[c.lv - 1];
+    }
+    if (c.type === "radius") return "收网半径变大，能兜住更多";
+    if (c.type === "power") return "每次收网更狠，一步不退";
+    if (c.type === "passive") return "收网更频，手不必快";
+    return "即时生效，打得爽；史书上留一道毛边。";
+  }
+  function wrap(txt, cx, y, maxW, lh) {
+    var line = "", lines = [];
+    for (var i = 0; i < txt.length; i++) {
+      line += txt[i];
+      if (ctx.measureText(line).width > maxW) { lines.push(line); line = ""; }
+    }
+    if (line) lines.push(line);
+    for (var k = 0; k < lines.length; k++) ctx.fillText(lines[k], cx, y + k * lh);
+  }
+
+  function drawOver() {
+    ctx.fillStyle = "rgba(4,17,51,.9)";
+    ctx.fillRect(0, 0, W, H);
+    var z = zhengNow();
+    var tier = z >= 80 ? "疑" : (z >= 60 ? "颂" : "单源");
+    var line = S.won
+      ? "八分钟到了。你把这一页抄完了。"
+      : (S.boss && S.boss.hp > 0 ? "八分钟到了。漏刻还在走。" : "这一页没抄完。");
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = C.paper;
+    ctx.font = "22px serif";
+    ctx.fillText(line, W / 2, 470);
+
+    // 印章
+    ctx.save();
+    ctx.translate(W / 2, 600);
+    ctx.strokeStyle = C.red;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-62, -62, 124, 124);
+    ctx.fillStyle = C.red;
+    ctx.font = "64px serif";
+    ctx.fillText(tier, 0, 24);
+    ctx.restore();
+
+    ctx.fillStyle = "rgba(239,230,210,.75)";
+    ctx.font = "14px serif";
+    ctx.fillText("证 " + z + "　双源 " + S.cells.dual + " 格　单源 " + S.cells.single +
+                 " 格　传闻 " + S.cells.rumor + " 格　空白 " + S.cells.blank + " 格", W / 2, 730);
+    ctx.fillStyle = "rgba(239,230,210,.5)";
+    ctx.font = "13px serif";
+    ctx.fillText(S.rumorsUsed > 0
+      ? "你采信了 " + S.rumorsUsed + " 张传闻。它们很好用。"
+      : "你一张传闻都没有采信。", W / 2, 762);
+
+    ctx.fillStyle = C.bronze;
+    ctx.font = "16px serif";
+    ctx.fillText("再走一遍", W / 2, 860);
+    ctx.strokeStyle = "rgba(239,189,138,.4)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(W / 2 - 76, 832, 152, 42);
+  }
+
+  function render() {
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    var sx = 0, sy = 0;
+    if (S.shake > 0) { sx = rnd(-S.shake, S.shake); sy = rnd(-S.shake, S.shake); }
+    ctx.translate(sx, sy);
+    drawBg();
+    drawNodes();
+    if (S.net) drawNet();
+    drawEnemies();
+    drawBoss();
+    drawPlayer();
+    drawParticles();
+    drawFloats();
+    drawStick();
+    drawHud();
+    if (S.flash > 0) {
+      ctx.fillStyle = "rgba(180,71,47," + (S.flash * 1.6) + ")";
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (S.cards) drawCards();
+    if (S.over) drawOver();
+  }
+
+  // ---- 主循环 ----
+  var last = 0;
+  function loop(ts) {
+    if (!last) last = ts;
+    var dt = Math.min(0.05, (ts - last) / 1000);
+    last = ts;
+    if (S.running && !S.paused && !S.over) update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // 调试探针：供无头模拟与手感测试使用，正式接入 Cocos 时删掉这一段
+  window.__probe = {
+    state: function () { return S; },
+    zheng: function () { return zhengNow(); },
+    god: function (v) { S.god = !!v; },
+    setStick: function (active, dx, dy) {
+      stick.active = !!active; stick.id = active ? 1 : null;
+      if (dx !== undefined && dy !== undefined) {
+        var l = Math.hypot(dx, dy) || 1;
+        S.player.dx = dx / l; S.player.dy = dy / l;
+      }
+    },
+    autoPick: function (i) {
+      if (!S.cards) return false;
+      apply(S.cards[i || 0]);
+      S.cards = null;
+      S.pending -= 1;
+      if (S.pending > 0) openCards(); else S.paused = false;
+      return true;
+    },
+    step: function (sec, pick) {
+      var dt = 1 / 30, n = Math.round(sec * 30);
+      for (var k = 0; k < n; k++) {
+        if (!S.cards && S.pending > 0) openCards();
+        if (S.cards) {
+          var idx = 0;
+          if (pick === "avoid") {
+            idx = S.cards.findIndex(function (c) { return c.type !== "rumor"; });
+            if (idx < 0) idx = 0;
+          } else if (pick === "rumor") {
+            idx = S.cards.findIndex(function (c) { return c.type === "rumor"; });
+            if (idx < 0) idx = 0;
+          } else if (typeof pick === "number") {
+            idx = pick;
+          }
+          apply(S.cards[idx]);
+          S.cards = null;
+          S.pending -= 1;
+          if (S.pending <= 0) S.paused = false;
+        }
+        if (!S.paused && !S.over) update(dt);
+      }
+      return { t: Math.round(S.t), kills: S.kills, level: S.level, hp: Math.round(S.player.hp),
+               zheng: zhengNow(), names: S.namesDone, over: S.over, won: S.won,
+               bossHp: S.boss ? Math.round(S.boss.hp) : null, rumors: S.rumorsUsed };
+    }
+  };
+
+  reset();
+  resize();
+  // ?t=90&pick=avoid 可跳到第 90 秒，用于截图与手感抽检
+  try {
+    var qs = new URLSearchParams(location.search);
+    if (qs.get("t")) {
+      var preSec = Math.min(479, Number(qs.get("t"))) || 0;
+      if (qs.get("pick") === "rumor") S.rumorsUsed = 0;
+      window.__probe.step(preSec, qs.get("pick") || "avoid");
+    }
+  } catch (err) { /* file:// 下 URLSearchParams 可用，出错就直接从 0 开始 */ }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

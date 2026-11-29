@@ -367,8 +367,15 @@ function serveStatic(url, response) {
   let pathname = decodeURIComponent(url.pathname);
   if (pathname === '/') pathname = '/index.html';
   if (pathname === '/mvp' || pathname === '/ai') pathname = '/ai-mvp.html';
+  // 史书当刀：只对外暴露 slice 页与其字体、脚本，源码、依赖与出图一律不服务。
+  let fromShishu = false;
+  if (pathname === '/shishu' || pathname === '/shishu/') { pathname = '/史书当刀/slice/index.html'; fromShishu = true; }
+  else if (pathname.startsWith('/shishu/')) { pathname = '/史书当刀/slice/' + pathname.slice('/shishu/'.length); fromShishu = true; }
+  if (fromShishu && !pathname.startsWith('/史书当刀/slice/')) return sendError(response, 403, 'FORBIDDEN', '非法路径');
   // Restrict backend internals, deployment scripts and dotfiles from public static serving.
-  if (pathname.split('/').some((part) => part.startsWith('.')) || /^\/(?:server|deploy|scripts|tests)(?:\/|$)/.test(pathname)) return sendError(response, 404, 'NOT_FOUND', '资源不存在');
+  if (pathname.split('/').some((part) => part.startsWith('.')) || /^\/(?:server|deploy|scripts|tests|史书当刀)(?:\/|$)/.test(pathname)) {
+    if (!(fromShishu && pathname.startsWith('/史书当刀/slice/'))) return sendError(response, 404, 'NOT_FOUND', '资源不存在');
+  }
   const target = path.resolve(ROOT_DIR, '.' + pathname);
   if (!target.startsWith(ROOT_DIR + path.sep)) return sendError(response, 403, 'FORBIDDEN', '非法路径');
   let file = target;

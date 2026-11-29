@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>长图导出</title>
+<style>
+  @font-face {
+    font-family: "ShuobeiKai";
+    src: url("./fonts/ShuobeiKai.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: block;
+  }
+  html, body { margin: 0; padding: 0; background: #f5f0e4; }
+  canvas { display: block; }
+  #bench { position: fixed; left: -9999px; top: 0; }
+</style>
+</head>
+<body>
+<canvas id="long" width="750" height="2000"></canvas>
+<div id="bench">pending</div>
+<div id="meta"></div>
+<script type="module" src="./export.js"></script>
+</body>
+</html>

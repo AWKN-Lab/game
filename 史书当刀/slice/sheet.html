@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<title>史书页 · 750×1334</title>
+<style>
+  @font-face {
+    font-family: "ShuobeiKai";
+    src: url("./fonts/ShuobeiKai.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: block;
+  }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #1b1b18;
+  }
+  #short {
+    display: block;
+    width: 750px;
+    height: 1334px;
+  }
+</style>
+<canvas id="short" width="750" height="1334"></canvas>
+<div id="bench" style="position: absolute; left: -9999px"></div>
+<script type="module">
+  // 只画一张 750×1334 短页，给 headless 截图与「不滚动看完」验收用。
+  import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from '../dist/core/index.js';
+  import { renderShortPage, readyFonts } from './render.js';
+
+  const params = new URLSearchParams(location.search);
+  const id = params.get('pick') ?? 'example';
+  if (!PRESETS.some((p) => p.id === id)) throw new Error(`未知路径 ${id}`);
+
+  const page = buildPage({
+    cells: runOfPreset(id).cells,
+    name: resolveName(params.get('name') ?? '沈砚', mulberry32(11)),
+  });
+
+  const t0 = performance.now();
+  await readyFonts();
+  const canvas = renderShortPage(page);
+  const ms = performance.now() - t0;
+
+  const target = document.getElementById('short');
+  target.getContext('2d').drawImage(canvas, 0, 0);
+  document.getElementById('bench').textContent = `render_ms=${ms.toFixed(1)}`;
+  console.log('[sheet]', id, page.score.value, page.tierLabel, `${ms.toFixed(1)}ms`);
+</script>
+</html>

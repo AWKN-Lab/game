@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<title>分享与埋点 · 真链路自测</title>
+<style>
+  @font-face {
+    font-family: "ShuobeiKai";
+    src: url("./fonts/ShuobeiKai.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: block;
+  }
+  body { font: 14px/1.6 system-ui, sans-serif; background: #14130f; color: #e8e2d4; padding: 24px; }
+  b { color: #f0c674; }
+  pre { white-space: pre-wrap; }
+  button { font: inherit; padding: 8px 14px; margin-right: 12px; background: #2a2620; color: #e8e2d4; border: 1px solid #4a4338; border-radius: 4px; cursor: pointer; }
+</style>
+<p><button id="btnSave">存长图（需真人点一下）</button><button id="btnShare">拉起分享</button></p>
+<pre id="log">pending</pre>
+<script type="module">
+  // 用真宿主（浏览器 API + 本地收集器）跑一遍：曝光 → 存图 → 分享。
+  // ?auto=1 时不等点击，供无头截图核对；真人点按钮时才走用户手势下的下载。
+  import { buildPage, runOfPreset, resolveName, mulberry32 } from '../dist/core/index.js';
+  import { createArchiveShare } from '../dist/platform/share.js';
+  import { renderLongImage, readyFonts } from './render.js';
+
+  await readyFonts();
+  const t0 = performance.now();
+  const page = buildPage({ cells: runOfPreset('example').cells, name: resolveName('沈砚', mulberry32(11)) });
+  const canvas = renderLongImage(page);
+  const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+  const png = new Uint8Array(await blob.arrayBuffer());
+  const ms = Math.round(performance.now() - t0);
+  const isPng = png[0] === 0x89 && png[1] === 0x50 && png[2] === 0x4e && png[3] === 0x47;
+
+  // ?path=download 时跳过系统分享面板，直走下载，便于查「文件真的落盘了」
+  // ?path=tt 时装一个假 tt，验「有 tt 就切抖音宿主」这条路（真机只是把假 tt 换成真的）
+  const mod = await import('./share.js');
+  const force = new URLSearchParams(location.search).get('path');
+
+  if (force === 'tt') {
+    const calls = [];
+    window.__ttCalls = calls;
+    globalThis.tt = {
+      env: { USER_DATA_PATH: 'ttfile://user' },
+      getFileSystemManager: () => ({
+        writeFile: (o) => {
+          calls.push({ fn: 'writeFile', filePath: o.filePath, bytes: o.data.byteLength });
+          o.success();
+        },
+      }),
+      saveImageToPhotosAlbum: (o) => {
+        calls.push({ fn: 'saveImageToPhotosAlbum', filePath: o.filePath });
+        o.success();
+      },
+      shareAppMessage: (o) => {
+        calls.push({ fn: 'shareAppMessage', title: o.title, imageUrl: o.imageUrl });
+        o.success();
+      },
+      reportAnalytics: (event, props) => calls.push({ fn: 'reportAnalytics', event, props }),
+    };
+  }
+
+  const host =
+    force === 'tt'
+      ? await mod.createHost('朔北战纪-沈砚-63.75')
+      : mod.createBrowserHost('朔北战纪-沈砚-63.75', { preferShare: force !== 'download' });
+  const archive = createArchiveShare(host);
+  archive.expose(page);
+  window.__host = host;
+  window.__png = png;
+
+  const out = { ms, png: isPng, bytes: png.length, width: canvas.width, height: canvas.height, save: 'idle', share: 'idle' };
+  const log = document.getElementById('log');
+  const paint = () => {
+    const ttLine =
+      force === 'tt'
+        ? `\n<b>tt 调用</b> ${(window.__ttCalls ?? []).map((c) => c.fn).join(' → ')}`
+        : '';
+    log.innerHTML =
+      `<b>出片</b> ${out.ms} ms　<b>长图</b> ${out.width}×${out.height}　PNG 头 ${out.png ? '对' : '错'}　${out.bytes} 字节\n` +
+      `<b>存相册</b> ${out.save}　<b>拉起分享</b> ${out.share}${ttLine}`;
+    document.body.dataset.save = out.save;
+    document.body.dataset.share = out.share;
+    document.body.dataset.png = String(out.png);
+    document.body.dataset.bytes = String(out.bytes);
+    window.__sharetest = out;
+  };
+
+  const doSave = async () => {
+    out.save = await archive.save(page, png);
+    paint();
+  };
+  const doShare = async () => {
+    out.share = await archive.share(page, png);
+    paint();
+  };
+
+  document.getElementById('btnSave').addEventListener('click', doSave);
+  document.getElementById('btnShare').addEventListener('click', doShare);
+
+  if (new URLSearchParams(location.search).get('auto') === '1') {
+    await doSave();
+    await doShare();
+  }
+  paint();
+  console.log('[sharetest]', JSON.stringify(out));
+</script>
+</html>
+

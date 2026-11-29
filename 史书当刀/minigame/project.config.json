@@ -1,0 +1,10 @@
+{
+  "appid": "tt0000000000000000",
+  "projectname": "shuobei-l2",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "minified": false
+  },
+  "compileType": "minigame"
+}

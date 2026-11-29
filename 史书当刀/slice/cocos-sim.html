@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<title>节点 plan · 引擎语义对照</title>
+<style>
+  @font-face {
+    font-family: "ShuobeiKai";
+    src: url("./fonts/ShuobeiKai.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: block;
+  }
+  html, body { margin: 0; background: #14130f; color: #e8e2d4; font: 13px/1.5 system-ui, sans-serif; }
+  canvas { display: block; width: 375px; height: 1000px; border: 1px solid #2c2823; }
+  .row { display: flex; gap: 16px; padding: 16px; }
+  #panel { padding: 16px 16px 0; }
+</style>
+<body>
+<div id="panel"><p id="bench">pending</p></div>
+<div class="row">
+  <div><p>HTML 版 drawSheet</p><canvas id="a" width="750" height="2000"></canvas></div>
+  <div><p>plan 版（按节点锚点与 UITransform 语义画）</p><canvas id="b" width="750" height="2000"></canvas></div>
+</div>
+<script type="module">
+  // 这一版不再直接吃 CocosNodeSpec，而是走 toCocosNodePlan 之后的引擎语义：
+  // 节点有中心位置、尺寸、锚点；Label 在自己框里按 horizontalAlign 排；Graphics 从左下画。
+  // 这样能验出「规格 → 引擎节点」这一层有没有把锚点或基线搞反。
+  import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from '../dist/core/index.js';
+  import { LONG_SPEC } from '../dist/core/layout.js';
+  import { toCocosNodes } from '../dist/render/cocos-adapter.js';
+  import { toCocosNodePlan, baselineOf } from '../dist/render/cocos-mount.js';
+  import { diffCanvases } from '../dist/render/cocos-canvas.js';
+  import { drawSheet, makeMeasure, readyFonts, FONT } from './render.js';
+
+  const id = new URLSearchParams(location.search).get('pick') ?? 'example';
+  if (!PRESETS.some((p) => p.id === id)) throw new Error(`未知路径 ${id}`);
+
+  await readyFonts();
+  const page = buildPage({ cells: runOfPreset(id).cells, name: resolveName('沈砚', mulberry32(11)) });
+
+  const a = document.getElementById('a').getContext('2d');
+  const b = document.getElementById('b').getContext('2d');
+  drawSheet(a, page, LONG_SPEC);
+
+  const plan = toCocosNodePlan(toCocosNodes(page, makeMeasure(a), LONG_SPEC, { footnote: true }));
+
+  // 引擎语义版的绘制：plan 就是「node.setPosition + UITransform + Label + Graphics」的结果
+  b.fillStyle = '#f5f0e4';
+  b.fillRect(0, 0, LONG_SPEC.width, LONG_SPEC.height);
+  for (const p of plan) {
+    if (p.kind === 'Graphics' && p.graphics) {
+      const { strokeWidth, inset } = p.graphics;
+      const left = p.position.x + inset;
+      const top = LONG_SPEC.height - p.position.y - p.size.height + inset;
+      if (strokeWidth > 0) {
+        b.strokeStyle = p.color;
+        b.lineWidth = strokeWidth;
+        b.strokeRect(left, top, p.size.width - inset * 2, p.size.height - inset * 2);
+      } else {
+        b.fillStyle = p.color;
+        b.fillRect(left, Math.round(top), p.size.width - inset * 2, p.size.height - inset * 2);
+      }
+      continue;
+    }
+    const lab = p.label;
+    const fs = lab.fontSize;
+    // 节点锚点 0.5：框左缘 = 中心 − 半宽；基线用 plan 自己反推（框顶 − ascent）
+    const baseline = LONG_SPEC.height - baselineOf(p);
+    const left = p.position.x - p.size.width / 2;
+    const right = left + p.size.width;
+    b.font = `${fs}px ${FONT}`;
+    b.fillStyle = p.color;
+    b.textAlign = lab.horizontalAlign === 'RIGHT' ? 'right' : lab.horizontalAlign === 'CENTER' ? 'center' : 'left';
+    const x = lab.horizontalAlign === 'RIGHT' ? right : lab.horizontalAlign === 'CENTER' ? p.position.x : left;
+    b.fillText(lab.text, x, baseline);
+  }
+
+  const diff = diffCanvases(a, b, LONG_SPEC.width, LONG_SPEC.height);
+  document.body.dataset.nodes = String(plan.length);
+  document.body.dataset.mean = diff.mean.toFixed(2);
+  document.body.dataset.ratio = (diff.ratio * 100).toFixed(2);
+  document.body.dataset.worst = diff.worst.toFixed(1);
+  document.getElementById('bench').innerHTML =
+    `<b>plan 节点</b> ${plan.length} 个　<b>平均色差</b> ${diff.mean.toFixed(2)}/255　` +
+    `<b>明显不同像素</b> ${(diff.ratio * 100).toFixed(2)}%　<b>最大</b> ${diff.worst.toFixed(0)}`;
+  console.log('[cocos-plan]', JSON.stringify({ nodes: plan.length, ...diff }));
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2019",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "strict": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "lib": ["ES2019", "DOM"],
+    "rootDir": "archive",
+    "outDir": "dist-cjs"
+  },
+  "include": ["archive/core/**/*.ts", "archive/render/**/*.ts", "archive/platform/**/*.ts"]
+}

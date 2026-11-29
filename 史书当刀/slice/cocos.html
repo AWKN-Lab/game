@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<title>节点版 vs 画布版 · 像素对照</title>
+<style>
+  @font-face {
+    font-family: "ShuobeiKai";
+    src: url("./fonts/ShuobeiKai.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: block;
+  }
+  html, body { margin: 0; background: #14130f; color: #e8e2d4; font: 13px/1.5 system-ui, sans-serif; }
+  canvas { display: block; width: 375px; height: 1000px; border: 1px solid #2c2823; }
+  .row { display: flex; gap: 16px; padding: 16px; }
+  #panel { padding: 0 16px 16px; }
+</style>
+<body>
+<div id="panel">
+  <p id="bench">pending</p>
+</div>
+<div class="row">
+  <div><p>画布版（HTML/CSS 同一份 drawSheet）</p><canvas id="a" width="750" height="2000"></canvas></div>
+  <div><p>节点版（只吃 CocosNodeSpec）</p><canvas id="b" width="750" height="2000"></canvas></div>
+</div>
+<script type="module">
+  // A-12 的对照光栅器：同一份 PageModel，一个走 drawSheet，一个只走节点规格。
+  // 两边若有一处坐标换算错，diff 会立刻变大。
+  import { PRESETS, buildPage, runOfPreset, resolveName, mulberry32 } from '../dist/core/index.js';
+  import { LONG_SPEC } from '../dist/core/layout.js';
+  import { toCocosNodes, auditNodes } from '../dist/render/cocos-adapter.js';
+  import { drawNodes, diffCanvases } from '../dist/render/cocos-canvas.js';
+  import { drawSheet, makeMeasure, readyFonts } from './render.js';
+
+  const id = new URLSearchParams(location.search).get('pick') ?? 'example';
+  if (!PRESETS.some((p) => p.id === id)) throw new Error(`未知路径 ${id}`);
+
+  await readyFonts();
+  const page = buildPage({ cells: runOfPreset(id).cells, name: resolveName('沈砚', mulberry32(11)) });
+
+  const a = document.getElementById('a').getContext('2d');
+  const b = document.getElementById('b').getContext('2d');
+
+  drawSheet(a, page, LONG_SPEC);
+
+  const nodes = toCocosNodes(page, makeMeasure(a), LONG_SPEC, { footnote: true });
+  const problems = auditNodes(nodes, LONG_SPEC.width, LONG_SPEC.height);
+  drawNodes(b, nodes, LONG_SPEC.width, LONG_SPEC.height);
+
+  const diff = diffCanvases(a, b, LONG_SPEC.width, LONG_SPEC.height);
+
+  document.body.dataset.nodes = String(nodes.length);
+  document.body.dataset.problems = String(problems.length);
+  document.body.dataset.mean = diff.mean.toFixed(2);
+  document.body.dataset.ratio = (diff.ratio * 100).toFixed(2);
+  document.body.dataset.worst = diff.worst.toFixed(1);
+  const bench = document.getElementById('bench');
+  bench.innerHTML =
+    `<b>节点</b> ${nodes.length} 个　自检问题 ${problems.length} 处${problems.length ? `（${problems.join('；')}）` : ''}<br>` +
+    `<b>平均色差</b> ${diff.mean.toFixed(2)}/255　<b>明显不同像素</b> ${(diff.ratio * 100).toFixed(2)}%　<b>最大</b> ${diff.worst.toFixed(0)}`;
+  console.log('[cocos]', JSON.stringify({ nodes: nodes.length, problems, ...diff }));
+</script>
+</body>
+</html>

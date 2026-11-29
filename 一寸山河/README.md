@@ -8,10 +8,11 @@
 npm install          # 只有 typescript 一个 devDependency
 npm run build        # Config/*.json → src/config.gen.ts → tsc → dist/l1.js → Build/单文件包
 npm test             # headless 17 项 + accept2 14 项 + L1→L2 事件契约
-npm run serve        # 本目录自测用静态口（父项目已有服务时可不跑）
+npm run serve        # 本目录自测用静态口，默认 8797（PORT 可覆盖），不与父项目 8787 抢口
 ```
 
 - 父项目里：`cd .. && npm start`（默认 8787），入口 `/yicunshanhe/`，首页侧栏「一寸山河」。
+- 本地验板：`npm run serve` 起 8797；注意不要再用 8787 起验板，父项目服务默认就占这个口。
 - 路由只暴露 `Build/一寸山河-L1-战斗线.html` 这一个文件，本目录的源码、依赖、出图一律 404（`server/app.js` 的 `serveStatic`）。
 - 单文件包也可直接双击打开，不依赖任何网络资源。
 

@@ -3,7 +3,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const root = path.join(__dirname, "..", "Build");
-const port = 8787;
+// 默认 8797：父项目（时空剧场）占 8787，验板不再抢同一个口。PORT 可覆盖。
+const port = Number(process.env.PORT) || 8797;
 http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split("?")[0]);
   const p = path.join(root, u === "/" ? "一寸山河-L1-战斗线.html" : u);

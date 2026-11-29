@@ -39,7 +39,7 @@
 - 挂载节点摆 `(-375, -1000)`，让页左下角对齐屏幕左下角——版式坐标以页左下为原点。
 - 清屏色就是纸色（`#f5f0e4`）。渲染层只出 Label 与 Graphics，没有 HTML 那层 page 背景；留着深色清屏，墨色字会看不见。
 
-真机实测（3.8.8，`web-mobile` 构建产物，750×2000 视口）：70 个节点、57 个 Label、字体 `ShuobeiKai.ttf` 命中、`worstBaselineDelta = 0`（57 条全部落在规格基线上），挂载耗时 150–230 ms（含字体量宽）。取证图见 `out/cocos-build-750x2000.png`。
+真机实测（3.8.8，`web-mobile` 构建产物，750×2000 视口）：70 个节点、57 个 Label、字体 `ShuobeiKai.ttf` 命中、`worstBaselineDelta = 0`（57 条全部落在规格基线上），挂载耗时 125–300 ms（含字体量宽）。取证图见 `out/cocos-build-750x2000.png`。要复核一遍，照 `cocos-probe/`：那里有探针入口 `Boot.ts`、手写场景、截图脚本与建工程步骤。
 
 
 **基线怎么写死的，以及还要核什么**：Cocos 3.8 的 `Vertical Align` 只有 TOP / CENTER / BOTTOM，没有 BASELINE（上一版脚本里那句 `VerticalAlign.BASELINE` 是错的，已删）。所以基线不交给引擎猜，`cocos-mount.ts` 按字体度量摆框：

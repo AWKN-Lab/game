@@ -12,6 +12,7 @@
  */
 import {
   _decorator,
+  CCInteger,
   Color,
   Component,
   Font,
@@ -42,10 +43,10 @@ function hAlignOf(v: HAlign) {
 
 @ccclass('SheetMount')
 export class SheetMount extends Component {
-  @property()
+  @property({ type: CCInteger })
   pageWidth = 750;
 
-  @property()
+  @property({ type: CCInteger })
   pageHeight = 2000;
 
   /** 楷体子集（.ttf，不是 woff2）；留空则退回系统字体，字形会变，仅供粗看 */

@@ -52,6 +52,9 @@ declare module 'cc' {
 
   export class Font {}
 
+  /** 装饰器里显式标整数类型用；不标依赖 design:type，构建时常拿到 undefined */
+  export class CCInteger {}
+
   export class Label extends Component {
     string: string;
     fontSize: number;

@@ -1,0 +1,22 @@
+{
+  "version": "v0.1",
+  "ad": {
+    "unitIds": {
+      "revive": "",
+      "double": "",
+      "weapon": ""
+    },
+    "perRunLimit": 3,
+    "perDayLimit": 12
+  },
+  "track": {
+    "endpoint": "",
+    "batchSize": 12
+  },
+  "tuning": {
+    "enemyPeak": 120,
+    "lowEndEnemyPeak": 90,
+    "firstScreenBudgetMs": 4000,
+    "drawcallBudget": 12
+  }
+}

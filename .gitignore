@@ -75,3 +75,9 @@ scripts/_tmp_*.mjs
 
 一寸山河/tools/_*.js
 
+
+# === Cocos 工程本地产物（打开工程后自动重建，不入仓）===
+史书当刀/engine/cocos-project/library/
+史书当刀/engine/cocos-project/temp/
+史书当刀/engine/cocos-project/build/
+

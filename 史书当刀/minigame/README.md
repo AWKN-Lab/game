@@ -7,7 +7,7 @@
 ```
 game.js                单文件入口（由 tools/pack-minigame.mjs 打包，别手改）
 game.json              竖屏、隐藏状态栏
-project.config.json    工程配置，appid 仍是占位 tt0000000000000000
+project.config.json    工程配置，appid 已填 tt50d42669cea7fb7002（个人主体「史书当刀」）
 fonts/ShuobeiKai.ttf   836 字子集（tt.loadFont 用，不能是 woff2）
 ```
 
@@ -27,7 +27,7 @@ npm run build:game      # tsc -p tsconfig.minigame.json && node tools/pack-minig
 
 ## 首次在开发者工具里要做的三件事
 
-1. `project.config.json` 的 `appid` 换成自己账号下的真实 appid（占位的那个进不了真机预览）。
+1. `project.config.json` 的 `appid` 已是 `tt50d42669cea7fb7002`；换账号时改这一处即可，占位 appid 进不了真机预览。
 2. 开发者工具 → 导入 → 选这个目录（compileType 已设 `minigame`）。
 3. 预览到真机后，第一次点「存相册」会弹相册授权；拒绝的话 `saveState` 记 `denied`，去系统设置里开。
 

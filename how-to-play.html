@@ -67,15 +67,10 @@
         </div>
 
         <!-- Dots Indicator -->
-        <div class="flex items-center gap-3 mb-6" id="dotsIndicator">
-            <span class="dot-active text-lg" id="dot0">&#9679;</span>
-            <span class="dot-inactive text-lg" id="dot1">&#9675;</span>
-            <span class="dot-inactive text-lg" id="dot2">&#9675;</span>
-            <span class="dot-inactive text-lg" id="dot3">&#9679;</span>
-        </div>
+        <div class="flex items-center gap-3 mb-6" id="dotsIndicator"></div>
         <div class="flex items-center justify-center gap-4 mb-6">
             <button onclick="if(currentSection>0){currentSection--;renderSection(currentSection)}" class="px-5 py-2 text-sm text-[#8f909d] border border-[#8f909d]/30 rounded-full hover:bg-[#8f909d]/10 transition-colors">上一步</button>
-            <button onclick="nextSection()" class="px-5 py-2 text-sm text-[#0a0e27] bg-[#efbd8a] rounded-full hover:bg-[#efbd8a]/80 transition-colors font-medium">下一步</button>
+            <button onclick="nextSection()" id="nextBtn" class="px-5 py-2 text-sm text-[#0a0e27] bg-[#efbd8a] rounded-full hover:bg-[#efbd8a]/80 transition-colors font-medium">下一步</button>
         </div>
 
         <!-- Skip Button -->
@@ -125,8 +120,17 @@
 
         let currentSection = 0;
         const totalSections = sections.length;
-        const sectionDuration = 3000; // 3 seconds per section
-        let autoRedirectTimer = null;
+
+        function renderDots(index) {
+            const wrap = document.getElementById('dotsIndicator');
+            wrap.innerHTML = '';
+            for (let i = 0; i < totalSections; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'text-lg ' + (i <= index ? 'dot-active' : 'dot-inactive') + (i < index ? ' opacity-50' : '');
+                dot.innerHTML = i <= index ? '&#9679;' : '&#9675;';
+                wrap.appendChild(dot);
+            }
+        }
 
         function renderSection(index) {
             const section = sections[index];
@@ -154,19 +158,11 @@
                 </p>
             `;
 
-            // Update dots
-            for (let i = 0; i < totalSections; i++) {
-                const dot = document.getElementById('dot' + i);
-                if (i === index) {
-                    dot.className = 'dot-active text-lg';
-                    dot.innerHTML = '&#9679;';
-                } else if (i < index) {
-                    dot.className = 'dot-active text-lg opacity-50';
-                    dot.innerHTML = '&#9679;';
-                } else {
-                    dot.className = 'dot-inactive text-lg';
-                    dot.innerHTML = '&#9675;';
-                }
+            // Update dots and button label
+            renderDots(index);
+            const nextBtn = document.getElementById('nextBtn');
+            if (nextBtn) {
+                nextBtn.textContent = (index === totalSections - 1) ? '开始游戏' : '下一步';
             }
         }
 
@@ -176,16 +172,12 @@
                 renderSection(currentSection);
             } else {
                 // All sections shown, redirect
-                clearInterval(autoRedirectTimer);
                 window.location.href = targetFile;
             }
         }
 
         // Initialize first section
         renderSection(0);
-
-        // Auto-advance every 3 seconds
-        autoRedirectTimer = setInterval(nextSection, sectionDuration);
     </script>
 
 </body>

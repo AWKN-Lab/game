@@ -10,7 +10,8 @@
     "sim": "node tools/headless.js",
     "accept": "node tools/accept2.js",
     "bridge": "node tools/bridge.js",
-    "test": "node tools/headless.js && node tools/accept2.js && node tools/bridge.js",
+    "e2e": "node --experimental-strip-types tools/l2-e2e.mjs",
+    "test": "node tools/headless.js && node tools/accept2.js && node tools/bridge.js && node --experimental-strip-types tools/l2-e2e.mjs",
     "serve": "node tools/serve.js"
   },
   "devDependencies": {

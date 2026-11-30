@@ -1,0 +1,351 @@
+{
+  "seed": 2,
+  "pick": "avoidRumor",
+  "duration": 440.3,
+  "won": true,
+  "reason": "boss",
+  "runId": "l1-2-mx2wmlxg",
+  "bossDown": true,
+  "nodeCopyCount": 6,
+  "l1Cells": {
+    "dual": 6,
+    "single_tagged": 5,
+    "rumor": 0,
+    "blank": 1
+  },
+  "l1Rumors": 0,
+  "kills": 29239,
+  "level": 25,
+  "picks": [
+    {
+      "cellNo": 1,
+      "eventId": null,
+      "pick": "dual"
+    },
+    {
+      "cellNo": 2,
+      "eventId": null,
+      "pick": "dual"
+    },
+    {
+      "cellNo": 3,
+      "eventId": null,
+      "pick": "dual"
+    },
+    {
+      "cellNo": 4,
+      "eventId": null,
+      "pick": "dual"
+    },
+    {
+      "cellNo": 5,
+      "eventId": null,
+      "pick": "dual"
+    },
+    {
+      "cellNo": 6,
+      "eventId": null,
+      "pick": "dual"
+    },
+    {
+      "cellNo": 7,
+      "eventId": null,
+      "pick": "archiveOnly"
+    },
+    {
+      "cellNo": 8,
+      "eventId": null,
+      "pick": "archiveOnly"
+    },
+    {
+      "cellNo": 9,
+      "eventId": null,
+      "pick": "archiveOnly"
+    },
+    {
+      "cellNo": 10,
+      "eventId": null,
+      "pick": "archiveOnly"
+    },
+    {
+      "cellNo": 11,
+      "eventId": null,
+      "pick": "archiveOnly"
+    },
+    {
+      "cellNo": 12,
+      "eventId": null,
+      "pick": "blank"
+    }
+  ],
+  "page": {
+    "era": "承平二十七年",
+    "campaign": "朔北之役",
+    "title": "朔北战纪",
+    "lines": [
+      {
+        "no": 1,
+        "numeral": "一",
+        "title": "出师之日",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "承平二十七年九月，镇北将军裴峙受诏出朔北，发兵一万二千，辎重三千车。",
+        "blank": false
+      },
+      {
+        "no": 2,
+        "numeral": "二",
+        "title": "前锋中伏",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "先锋营韩烈部于狼胥口遇伏，力战，斩首二百，营溃。",
+        "blank": false
+      },
+      {
+        "no": 3,
+        "numeral": "三",
+        "title": "断粮三日",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "军至黑水，转输不继，士卒日食一升，三日而粮至。",
+        "blank": false
+      },
+      {
+        "no": 4,
+        "numeral": "四",
+        "title": "夜袭狼胥营",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "夜袭狼胥营，焚其积粟，斩获三百，我军伤亡八十。",
+        "blank": false
+      },
+      {
+        "no": 5,
+        "numeral": "五",
+        "title": "副将战殁",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "副将段承业于合围前战殁，追赠云骑尉，恤绢百匹。",
+        "blank": false
+      },
+      {
+        "no": 6,
+        "numeral": "六",
+        "title": "民堡开关",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "白草堡民户献粮二千石，开堡迎师，堡正受赏。",
+        "blank": false
+      },
+      {
+        "no": 7,
+        "numeral": "七",
+        "title": "黑水暴涨",
+        "kind": "single",
+        "sourceLabel": "单源·档案",
+        "text": "黑水暴涨，桥断，军三日不得渡，搭浮梁而过。",
+        "blank": false
+      },
+      {
+        "no": 8,
+        "numeral": "八",
+        "title": "合围之日",
+        "kind": "single",
+        "sourceLabel": "单源·档案",
+        "text": "铁门谷合围成，狼胥部尽没，俘四千。",
+        "blank": false
+      },
+      {
+        "no": 9,
+        "numeral": "九",
+        "title": "生擒郁律",
+        "kind": "single",
+        "sourceLabel": "单源·档案",
+        "text": "生擒狼胥俟斤郁律，槛送京师，边患遂平。",
+        "blank": false
+      },
+      {
+        "no": 10,
+        "numeral": "十",
+        "title": "论功",
+        "kind": "single",
+        "sourceLabel": "单源·档案",
+        "text": "叙功：裴峙首功，进爵朔北侯；诸将依次受赏。",
+        "blank": false
+      },
+      {
+        "no": 11,
+        "numeral": "十一",
+        "title": "军中立碑",
+        "kind": "single",
+        "sourceLabel": "单源·档案",
+        "text": "军中立碑，铭「朔北定」，碑阴刻阵亡将士四千一百二十二人。",
+        "blank": false
+      },
+      {
+        "no": 12,
+        "numeral": "十二",
+        "title": "班师",
+        "kind": "blank",
+        "sourceLabel": "阙如",
+        "text": "",
+        "blank": true
+      }
+    ],
+    "dimensions": [
+      {
+        "key": "evidence",
+        "label": "徵实",
+        "value": 54.5,
+        "hint": "两源相证者"
+      },
+      {
+        "key": "coverage",
+        "label": "备录",
+        "value": 91.7,
+        "hint": "十二格已录"
+      },
+      {
+        "key": "upright",
+        "label": "直笔",
+        "value": 100,
+        "hint": "档案站住者"
+      },
+      {
+        "key": "balance",
+        "label": "持平",
+        "value": 37.5,
+        "hint": "笔无所偏"
+      }
+    ],
+    "score": {
+      "sum": 17,
+      "base": 70.83,
+      "rumors": 0,
+      "penalty": 0,
+      "value": 70.83,
+      "floored": false
+    },
+    "tier": "praise",
+    "tierLabel": "颂",
+    "lean": 0.625,
+    "leanLabel": "偏谀",
+    "seal": {
+      "seal": {
+        "id": "chengsong",
+        "text": "称颂",
+        "gloss": "多称其功"
+      },
+      "slantMark": false
+    },
+    "closing": "多称其功，少录其过。笔有所偏，后世当察其向。",
+    "signature": {
+      "name": "沈砚",
+      "source": "default"
+    },
+    "counts": {
+      "filled": 11,
+      "dual": 6,
+      "rumor": 0,
+      "blank": 1
+    }
+  },
+  "resultCells": [
+    {
+      "no": 1,
+      "title": "出师之日",
+      "kind": "dual",
+      "source": "archive",
+      "text": "承平二十七年九月，镇北将军裴峙受诏出朔北，发兵一万二千，辎重三千车。",
+      "eventId": null
+    },
+    {
+      "no": 2,
+      "title": "前锋中伏",
+      "kind": "dual",
+      "source": "archive",
+      "text": "先锋营韩烈部于狼胥口遇伏，力战，斩首二百，营溃。",
+      "eventId": null
+    },
+    {
+      "no": 3,
+      "title": "断粮三日",
+      "kind": "dual",
+      "source": "archive",
+      "text": "军至黑水，转输不继，士卒日食一升，三日而粮至。",
+      "eventId": null
+    },
+    {
+      "no": 4,
+      "title": "夜袭狼胥营",
+      "kind": "dual",
+      "source": "archive",
+      "text": "夜袭狼胥营，焚其积粟，斩获三百，我军伤亡八十。",
+      "eventId": null
+    },
+    {
+      "no": 5,
+      "title": "副将战殁",
+      "kind": "dual",
+      "source": "archive",
+      "text": "副将段承业于合围前战殁，追赠云骑尉，恤绢百匹。",
+      "eventId": null
+    },
+    {
+      "no": 6,
+      "title": "民堡开关",
+      "kind": "dual",
+      "source": "archive",
+      "text": "白草堡民户献粮二千石，开堡迎师，堡正受赏。",
+      "eventId": null
+    },
+    {
+      "no": 7,
+      "title": "黑水暴涨",
+      "kind": "single",
+      "source": "archive",
+      "text": "黑水暴涨，桥断，军三日不得渡，搭浮梁而过。",
+      "eventId": null
+    },
+    {
+      "no": 8,
+      "title": "合围之日",
+      "kind": "single",
+      "source": "archive",
+      "text": "铁门谷合围成，狼胥部尽没，俘四千。",
+      "eventId": null
+    },
+    {
+      "no": 9,
+      "title": "生擒郁律",
+      "kind": "single",
+      "source": "archive",
+      "text": "生擒狼胥俟斤郁律，槛送京师，边患遂平。",
+      "eventId": null
+    },
+    {
+      "no": 10,
+      "title": "论功",
+      "kind": "single",
+      "source": "archive",
+      "text": "叙功：裴峙首功，进爵朔北侯；诸将依次受赏。",
+      "eventId": null
+    },
+    {
+      "no": 11,
+      "title": "军中立碑",
+      "kind": "single",
+      "source": "archive",
+      "text": "军中立碑，铭「朔北定」，碑阴刻阵亡将士四千一百二十二人。",
+      "eventId": null
+    },
+    {
+      "no": 12,
+      "title": "班师",
+      "kind": "blank",
+      "source": null,
+      "text": "",
+      "eventId": null
+    }
+  ]
+}

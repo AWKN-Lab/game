@@ -42,13 +42,14 @@ namespace L1 {
       }
 
       if (!has) {
-        // 文书点：顺路就抄，不顺路不追
-        let best: DocNode | null = null, bd = this.docChase;
+        // 文书点：人名（双源 2 分）值得追，卷宗（单源 1 分）顺路才抄
+        let best: DocNode | null = null, bd = Infinity;
         for (let i = 0; i < w.names.nodes.length; i++) {
           const nd = w.names.nodes[i];
           if (!nd.alive || nd.done) continue;
           const d = dist(nd.x, nd.y, p.x, p.y);
-          if (d < bd) { bd = d; best = nd; }
+          const reach = nd.kind === "name" ? this.docChase : Math.min(this.docChase, 180);
+          if (d < reach && d < bd) { bd = d; best = nd; }
         }
         if (best) { tx = best.x; ty = best.y; has = true; }
       }

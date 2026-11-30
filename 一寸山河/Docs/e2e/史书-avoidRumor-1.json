@@ -1,20 +1,20 @@
 {
   "seed": 1,
   "pick": "avoidRumor",
-  "duration": 465,
-  "won": false,
-  "reason": "lockedDown",
-  "runId": "l1-1-mx1w2jlj",
-  "bossDown": false,
-  "nodeCopyCount": 2,
+  "duration": 461.2,
+  "won": true,
+  "reason": "boss",
+  "runId": "l1-1-mx2wng5o",
+  "bossDown": true,
+  "nodeCopyCount": 5,
   "l1Cells": {
-    "dual": 2,
-    "single_tagged": 0,
-    "rumor": 4,
-    "blank": 6
+    "dual": 5,
+    "single_tagged": 2,
+    "rumor": 0,
+    "blank": 5
   },
-  "l1Rumors": 4,
-  "kills": 31177,
+  "l1Rumors": 0,
+  "kills": 31090,
   "level": 26,
   "picks": [
     {
@@ -25,32 +25,32 @@
     {
       "cellNo": 2,
       "eventId": null,
-      "pick": "rumor"
+      "pick": "dual"
     },
     {
       "cellNo": 3,
       "eventId": null,
-      "pick": "rumor"
+      "pick": "dual"
     },
     {
       "cellNo": 4,
       "eventId": null,
-      "pick": "rumor"
+      "pick": "dual"
     },
     {
       "cellNo": 5,
       "eventId": null,
-      "pick": "rumor"
+      "pick": "dual"
     },
     {
       "cellNo": 6,
       "eventId": null,
-      "pick": "dual"
+      "pick": "archiveOnly"
     },
     {
       "cellNo": 7,
       "eventId": null,
-      "pick": "blank"
+      "pick": "archiveOnly"
     },
     {
       "cellNo": 8,
@@ -96,44 +96,44 @@
         "no": 2,
         "numeral": "二",
         "title": "前锋中伏",
-        "kind": "rumor",
-        "sourceLabel": "传闻",
-        "text": "前锋营并未中伏，是将军遣他去送死——他看过粮册上的亏空。",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "先锋营韩烈部于狼胥口遇伏，力战，斩首二百，营溃。",
         "blank": false
       },
       {
         "no": 3,
         "numeral": "三",
         "title": "断粮三日",
-        "kind": "rumor",
-        "sourceLabel": "传闻",
-        "text": "粮车根本没来。转输使把军粮卖给了白草堡的商人，账上记作霉烂。",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "军至黑水，转输不继，士卒日食一升，三日而粮至。",
         "blank": false
       },
       {
         "no": 4,
         "numeral": "四",
         "title": "夜袭狼胥营",
-        "kind": "rumor",
-        "sourceLabel": "传闻",
-        "text": "所焚是空营，斩获三百出自行营书手，一夜之间添上去的。",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "夜袭狼胥营，焚其积粟，斩获三百，我军伤亡八十。",
         "blank": false
       },
       {
         "no": 5,
         "numeral": "五",
         "title": "副将战殁",
-        "kind": "rumor",
-        "sourceLabel": "传闻",
-        "text": "那一箭来得太准。段承业不死，战后论功便没有别人的份。",
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "副将段承业于合围前战殁，追赠云骑尉，恤绢百匹。",
         "blank": false
       },
       {
         "no": 6,
         "numeral": "六",
         "title": "民堡开关",
-        "kind": "dual",
-        "sourceLabel": "双源",
+        "kind": "single",
+        "sourceLabel": "单源·档案",
         "text": "白草堡民户献粮二千石，开堡迎师，堡正受赏。",
         "blank": false
       },
@@ -141,10 +141,10 @@
         "no": 7,
         "numeral": "七",
         "title": "黑水暴涨",
-        "kind": "blank",
-        "sourceLabel": "阙如",
-        "text": "",
-        "blank": true
+        "kind": "single",
+        "sourceLabel": "单源·档案",
+        "text": "黑水暴涨，桥断，军三日不得渡，搭浮梁而过。",
+        "blank": false
       },
       {
         "no": 8,
@@ -196,40 +196,40 @@
       {
         "key": "evidence",
         "label": "徵实",
-        "value": 33.3,
+        "value": 71.4,
         "hint": "两源相证者"
       },
       {
         "key": "coverage",
         "label": "备录",
-        "value": 50,
+        "value": 58.3,
         "hint": "十二格已录"
       },
       {
         "key": "upright",
         "label": "直笔",
-        "value": 33.3,
+        "value": 100,
         "hint": "档案站住者"
       },
       {
         "key": "balance",
         "label": "持平",
-        "value": 50,
+        "value": 75,
         "hint": "笔无所偏"
       }
     ],
     "score": {
-      "sum": 6,
-      "base": 25,
-      "rumors": 4,
-      "penalty": 20,
-      "value": 5,
+      "sum": 12,
+      "base": 50,
+      "rumors": 0,
+      "penalty": 0,
+      "value": 50,
       "floored": false
     },
     "tier": "single",
     "tierLabel": "单源",
-    "lean": -0.5,
-    "leanLabel": "偏诬",
+    "lean": 0.25,
+    "leanLabel": "偏谀",
     "seal": {
       "seal": {
         "id": "guzheng",
@@ -238,16 +238,16 @@
       },
       "slantMark": false
     },
-    "closing": "一源独存，事不可断。双源不过数格，后世当知未照。",
+    "closing": "一源独存，事不可断。十二格有阙，阙处无声。",
     "signature": {
       "name": "沈砚",
       "source": "default"
     },
     "counts": {
-      "filled": 6,
-      "dual": 2,
-      "rumor": 4,
-      "blank": 6
+      "filled": 7,
+      "dual": 5,
+      "rumor": 0,
+      "blank": 5
     }
   },
   "resultCells": [
@@ -262,39 +262,39 @@
     {
       "no": 2,
       "title": "前锋中伏",
-      "kind": "rumor",
-      "source": "rumor",
-      "text": "前锋营并未中伏，是将军遣他去送死——他看过粮册上的亏空。",
+      "kind": "dual",
+      "source": "archive",
+      "text": "先锋营韩烈部于狼胥口遇伏，力战，斩首二百，营溃。",
       "eventId": null
     },
     {
       "no": 3,
       "title": "断粮三日",
-      "kind": "rumor",
-      "source": "rumor",
-      "text": "粮车根本没来。转输使把军粮卖给了白草堡的商人，账上记作霉烂。",
+      "kind": "dual",
+      "source": "archive",
+      "text": "军至黑水，转输不继，士卒日食一升，三日而粮至。",
       "eventId": null
     },
     {
       "no": 4,
       "title": "夜袭狼胥营",
-      "kind": "rumor",
-      "source": "rumor",
-      "text": "所焚是空营，斩获三百出自行营书手，一夜之间添上去的。",
+      "kind": "dual",
+      "source": "archive",
+      "text": "夜袭狼胥营，焚其积粟，斩获三百，我军伤亡八十。",
       "eventId": null
     },
     {
       "no": 5,
       "title": "副将战殁",
-      "kind": "rumor",
-      "source": "rumor",
-      "text": "那一箭来得太准。段承业不死，战后论功便没有别人的份。",
+      "kind": "dual",
+      "source": "archive",
+      "text": "副将段承业于合围前战殁，追赠云骑尉，恤绢百匹。",
       "eventId": null
     },
     {
       "no": 6,
       "title": "民堡开关",
-      "kind": "dual",
+      "kind": "single",
       "source": "archive",
       "text": "白草堡民户献粮二千石，开堡迎师，堡正受赏。",
       "eventId": null
@@ -302,9 +302,9 @@
     {
       "no": 7,
       "title": "黑水暴涨",
-      "kind": "blank",
-      "source": null,
-      "text": "",
+      "kind": "single",
+      "source": "archive",
+      "text": "黑水暴涨，桥断，军三日不得渡，搭浮梁而过。",
       "eventId": null
     },
     {

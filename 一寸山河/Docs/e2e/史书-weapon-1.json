@@ -1,20 +1,20 @@
 {
   "seed": 1,
   "pick": "weapon",
-  "duration": 440.3,
-  "won": true,
-  "reason": "boss",
-  "runId": "l1-1-mx1w4vm0",
-  "bossDown": true,
-  "nodeCopyCount": 1,
+  "duration": 465,
+  "won": false,
+  "reason": "lockedDown",
+  "runId": "l1-1-mx2wo9m4",
+  "bossDown": false,
+  "nodeCopyCount": 4,
   "l1Cells": {
-    "dual": 1,
-    "single_tagged": 0,
-    "rumor": 3,
-    "blank": 8
+    "dual": 3,
+    "single_tagged": 3,
+    "rumor": 6,
+    "blank": 0
   },
-  "l1Rumors": 3,
-  "kills": 29487,
+  "l1Rumors": 7,
+  "kills": 30212,
   "level": 25,
   "picks": [
     {
@@ -40,42 +40,42 @@
     {
       "cellNo": 5,
       "eventId": null,
-      "pick": "blank"
+      "pick": "rumor"
     },
     {
       "cellNo": 6,
       "eventId": null,
-      "pick": "blank"
+      "pick": "rumor"
     },
     {
       "cellNo": 7,
       "eventId": null,
-      "pick": "blank"
+      "pick": "dual"
     },
     {
       "cellNo": 8,
       "eventId": null,
-      "pick": "blank"
+      "pick": "rumor"
     },
     {
       "cellNo": 9,
       "eventId": null,
-      "pick": "blank"
+      "pick": "dual"
     },
     {
       "cellNo": 10,
       "eventId": null,
-      "pick": "blank"
+      "pick": "archiveOnly"
     },
     {
       "cellNo": 11,
       "eventId": null,
-      "pick": "blank"
+      "pick": "archiveOnly"
     },
     {
       "cellNo": 12,
       "eventId": null,
-      "pick": "blank"
+      "pick": "archiveOnly"
     }
   ],
   "page": {
@@ -123,73 +123,73 @@
         "no": 5,
         "numeral": "五",
         "title": "副将战殁",
-        "kind": "blank",
-        "sourceLabel": "阙如",
-        "text": "",
-        "blank": true
+        "kind": "rumor",
+        "sourceLabel": "传闻",
+        "text": "那一箭来得太准。段承业不死，战后论功便没有别人的份。",
+        "blank": false
       },
       {
         "no": 6,
         "numeral": "六",
         "title": "民堡开关",
-        "kind": "blank",
-        "sourceLabel": "阙如",
-        "text": "",
-        "blank": true
+        "kind": "rumor",
+        "sourceLabel": "传闻",
+        "text": "堡门是被柴堆逼开的。献粮之名，是破堡之后补记的。",
+        "blank": false
       },
       {
         "no": 7,
         "numeral": "七",
         "title": "黑水暴涨",
-        "kind": "blank",
-        "sourceLabel": "阙如",
-        "text": "",
-        "blank": true
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "黑水暴涨，桥断，军三日不得渡，搭浮梁而过。",
+        "blank": false
       },
       {
         "no": 8,
         "numeral": "八",
         "title": "合围之日",
-        "kind": "blank",
-        "sourceLabel": "阙如",
-        "text": "",
-        "blank": true
+        "kind": "rumor",
+        "sourceLabel": "传闻",
+        "text": "围没有合。缺口放走了千余骑，走的是谁家的亲眷，无人敢录。",
+        "blank": false
       },
       {
         "no": 9,
         "numeral": "九",
         "title": "生擒郁律",
-        "kind": "blank",
-        "sourceLabel": "阙如",
-        "text": "",
-        "blank": true
+        "kind": "dual",
+        "sourceLabel": "双源",
+        "text": "生擒狼胥俟斤郁律，槛送京师，边患遂平。",
+        "blank": false
       },
       {
         "no": 10,
         "numeral": "十",
         "title": "论功",
-        "kind": "blank",
-        "sourceLabel": "阙如",
-        "text": "",
-        "blank": true
+        "kind": "single",
+        "sourceLabel": "单源·档案",
+        "text": "叙功：裴峙首功，进爵朔北侯；诸将依次受赏。",
+        "blank": false
       },
       {
         "no": 11,
         "numeral": "十一",
         "title": "军中立碑",
-        "kind": "blank",
-        "sourceLabel": "阙如",
-        "text": "",
-        "blank": true
+        "kind": "single",
+        "sourceLabel": "单源·档案",
+        "text": "军中立碑，铭「朔北定」，碑阴刻阵亡将士四千一百二十二人。",
+        "blank": false
       },
       {
         "no": 12,
         "numeral": "十二",
         "title": "班师",
-        "kind": "blank",
-        "sourceLabel": "阙如",
-        "text": "",
-        "blank": true
+        "kind": "single",
+        "sourceLabel": "单源·档案",
+        "text": "十一月，大军班师入京，献俘太庙，改元在议。",
+        "blank": false
       }
     ],
     "dimensions": [
@@ -202,13 +202,13 @@
       {
         "key": "coverage",
         "label": "备录",
-        "value": 33.3,
+        "value": 100,
         "hint": "十二格已录"
       },
       {
         "key": "upright",
         "label": "直笔",
-        "value": 25,
+        "value": 50,
         "hint": "档案站住者"
       },
       {
@@ -219,11 +219,11 @@
       }
     ],
     "score": {
-      "sum": 3.5,
-      "base": 14.58,
-      "rumors": 3,
-      "penalty": 15,
-      "value": 0,
+      "sum": 12,
+      "base": 50,
+      "rumors": 6,
+      "penalty": 30,
+      "value": 20,
       "floored": false
     },
     "tier": "single",
@@ -244,10 +244,10 @@
       "source": "default"
     },
     "counts": {
-      "filled": 4,
-      "dual": 1,
-      "rumor": 3,
-      "blank": 8
+      "filled": 12,
+      "dual": 3,
+      "rumor": 6,
+      "blank": 0
     }
   },
   "resultCells": [
@@ -286,65 +286,65 @@
     {
       "no": 5,
       "title": "副将战殁",
-      "kind": "blank",
-      "source": null,
-      "text": "",
+      "kind": "rumor",
+      "source": "rumor",
+      "text": "那一箭来得太准。段承业不死，战后论功便没有别人的份。",
       "eventId": null
     },
     {
       "no": 6,
       "title": "民堡开关",
-      "kind": "blank",
-      "source": null,
-      "text": "",
+      "kind": "rumor",
+      "source": "rumor",
+      "text": "堡门是被柴堆逼开的。献粮之名，是破堡之后补记的。",
       "eventId": null
     },
     {
       "no": 7,
       "title": "黑水暴涨",
-      "kind": "blank",
-      "source": null,
-      "text": "",
+      "kind": "dual",
+      "source": "archive",
+      "text": "黑水暴涨，桥断，军三日不得渡，搭浮梁而过。",
       "eventId": null
     },
     {
       "no": 8,
       "title": "合围之日",
-      "kind": "blank",
-      "source": null,
-      "text": "",
+      "kind": "rumor",
+      "source": "rumor",
+      "text": "围没有合。缺口放走了千余骑，走的是谁家的亲眷，无人敢录。",
       "eventId": null
     },
     {
       "no": 9,
       "title": "生擒郁律",
-      "kind": "blank",
-      "source": null,
-      "text": "",
+      "kind": "dual",
+      "source": "archive",
+      "text": "生擒狼胥俟斤郁律，槛送京师，边患遂平。",
       "eventId": null
     },
     {
       "no": 10,
       "title": "论功",
-      "kind": "blank",
-      "source": null,
-      "text": "",
+      "kind": "single",
+      "source": "archive",
+      "text": "叙功：裴峙首功，进爵朔北侯；诸将依次受赏。",
       "eventId": null
     },
     {
       "no": 11,
       "title": "军中立碑",
-      "kind": "blank",
-      "source": null,
-      "text": "",
+      "kind": "single",
+      "source": "archive",
+      "text": "军中立碑，铭「朔北定」，碑阴刻阵亡将士四千一百二十二人。",
       "eventId": null
     },
     {
       "no": 12,
       "title": "班师",
-      "kind": "blank",
-      "source": null,
-      "text": "",
+      "kind": "single",
+      "source": "archive",
+      "text": "十一月，大军班师入京，献俘太庙，改元在议。",
       "eventId": null
     }
   ]

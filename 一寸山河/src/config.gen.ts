@@ -562,6 +562,13 @@ namespace L1 {
       "copy_dwell_sec": 0.6,
       "copy_slow": 0.3
     },
+    "names": {
+      "first_sec": 60,
+      "gap_sec": 30,
+      "max_alive": 3,
+      "doc_first_sec": 90,
+      "doc_gap_sec": 45
+    },
     "scoring": {
       "cells": 12,
       "score_by_state": {

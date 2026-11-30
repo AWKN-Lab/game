@@ -31,6 +31,7 @@ namespace L1 {
     meta: any; session: any; curves: CurvesCfg; waves: WaveCfg[];
     weapons: WeaponCfg[]; rumor_cards: RumorCfg[]; dual_source_events: any[];
     boss: BossCfg; scoring: any; tutorial: TutorialCfg;
+    names?: { first_sec: number; gap_sec: number; max_alive: number; doc_first_sec: number; doc_gap_sec: number };
   }
 
   // ---------- 实体 ----------

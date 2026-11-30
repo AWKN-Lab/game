@@ -39,7 +39,8 @@ Shots/                        本轮构建的四张实拍（t≈60 / 304 / 305 /
 - **伤害守恒**：一发脉冲一份预算，按覆盖到的怪分账；Lv4 追收只扫余量，Lv6 只把预算往圆心压（3 倍权重），总量不变。
 - **`fullShare`**：配置里四把武器 share 合计为 1，L1 只做收网一路，故按满额供能；L2/L3 三路接入后回落。唯一绕过配置表的地方集中在 `damage.pulseDamage`。
 - **阙口**：Lv1~Lv4 单阙（半角 58°），Lv5 起双阙（半角 36°，两段短弧各让各的口子）；聚怪只往真开着的口子挤。
-- **记名点**：6 名人名 + 6 份卷宗；在场未抄完的人名也占名额，`namesDone` 不会超过 6。
+- **记名点**：6 名人名走主通道，抄完算双源（2 分），`namesDone` 不会超过 6；6 份卷宗走副通道（`names.doc_first_sec / doc_gap_sec`）；同屏记名点上限 `names.max_alive = 3`（抄与打能并存的调参结果，见报告），抄完算单源·档案（1 分）。两通道都在 `Config/game_config.v0.1.json` 的 `names` 段里，换节奏只改配置。
+- **12 格账**：`双源 + 单源 + 传闻 + 阙如` 每局恒等于 12。传闻卡吃一格（0.5 分），卷宗吃一格（1 分），人名吃一格（2 分）。
 
 ## 与 L2 的握手（只发两条事件）
 
@@ -56,6 +57,18 @@ Shots/                        本轮构建的四张实拍（t≈60 / 304 / 305 /
 - `world.result()` 仍输出 10 字段 `RunResult`（seed / duration / kills / level / weaponLv / cells / rumorsUsed / names / zheng / tier），L2 用倾向 T 覆盖 `tier`。
 
 自测：`node tools/bridge.js`（10 项，含重开局换 runId、被戒严记 bossDown=false）。
+
+## 端到端出史书
+
+```bash
+node --experimental-strip-types tools/l2-e2e.mjs
+```
+
+真跑一局 L1 → 事件喂进 `史书当刀/archive/platform/l1.ts` 的 tracker → `finish(cells, picks)` → `buildPage`，9 项 × 3 局 + 1 项解耦断言全过（28 项），结果写 `Docs/e2e/*.json`（含 picks 与整页模型），配图见下。
+
+格位摊法：L1 只出「双源 / 单源 / 传闻 / 阙如」四类计数（四类之和恒为 12），格号由 harness 按固定顺序摊——传闻先落在带传闻的格（L2 只有 8 格可采），双源次之，卷宗的单源随后，余下阙如。等 L2 的十二场裁断真做出来，这一层就该换成玩家逐格的选择。
+
+现成的两页：`Docs/e2e/史书-颂-碎-71.png`（6 双源 + 5 单源·档案 + 1 阙如，证 70.83 颂，且 `bossDown=true`）、`Docs/e2e/史书-单源-50.png`（5 双源 + 2 单源 + 5 阙如，证 50 单源）。
 
 ## 自测入口
 

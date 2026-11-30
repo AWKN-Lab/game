@@ -63,11 +63,11 @@
       },
       {
         "t": 180,
-        "kills": 10426,
+        "kills": 10482,
         "level": 16,
-        "hp": 557,
-        "on": 77,
-        "net": 285,
+        "hp": 559,
+        "on": 60,
+        "net": 307.8,
         "boss": null,
         "tokens": 0,
         "over": false,
@@ -75,11 +75,11 @@
       },
       {
         "t": 210,
-        "kills": 12453,
+        "kills": 12479,
         "level": 17,
-        "hp": 509,
-        "on": 71,
-        "net": 285,
+        "hp": 506,
+        "on": 57,
+        "net": 307.8,
         "boss": null,
         "tokens": 0,
         "over": false,
@@ -87,11 +87,11 @@
       },
       {
         "t": 240,
-        "kills": 14401,
+        "kills": 14437,
         "level": 19,
-        "hp": 565,
+        "hp": 462,
         "on": 119,
-        "net": 285,
+        "net": 307.8,
         "boss": null,
         "tokens": 0,
         "over": false,
@@ -99,11 +99,11 @@
       },
       {
         "t": 270,
-        "kills": 16556,
+        "kills": 16619,
         "level": 20,
-        "hp": 507,
-        "on": 39,
-        "net": 285,
+        "hp": 400,
+        "on": 34,
+        "net": 307.8,
         "boss": null,
         "tokens": 0,
         "over": false,
@@ -111,11 +111,11 @@
       },
       {
         "t": 300,
-        "kills": 18570,
+        "kills": 18649,
         "level": 21,
-        "hp": 590,
+        "hp": 346,
         "on": 146,
-        "net": 285,
+        "net": 307.8,
         "boss": null,
         "tokens": 0,
         "over": false,
@@ -123,9 +123,9 @@
       },
       {
         "t": 330,
-        "kills": 20805,
+        "kills": 20888,
         "level": 22,
-        "hp": 533,
+        "hp": 294,
         "on": 160,
         "net": 307.8,
         "boss": null,
@@ -135,10 +135,10 @@
       },
       {
         "t": 360,
-        "kills": 23045,
+        "kills": 23162,
         "level": 23,
-        "hp": 474,
-        "on": 163,
+        "hp": 383,
+        "on": 164,
         "net": 307.8,
         "boss": null,
         "tokens": 0,
@@ -147,11 +147,11 @@
       },
       {
         "t": 390,
-        "kills": 25260,
+        "kills": 25414,
         "level": 24,
-        "hp": 425,
+        "hp": 326,
         "on": 179,
-        "net": 307.8,
+        "net": 332.42400000000004,
         "boss": null,
         "tokens": 0,
         "over": false,
@@ -159,23 +159,23 @@
       },
       {
         "t": 420,
-        "kills": 27531,
-        "level": 24,
-        "hp": 370,
+        "kills": 27701,
+        "level": 25,
+        "hp": 435,
         "on": 58,
-        "net": 307.8,
-        "boss": 121440,
+        "net": 332.42400000000004,
+        "boss": 97152,
         "tokens": 0,
         "over": false,
         "won": false
       },
       {
         "t": 443,
-        "kills": 29173,
+        "kills": 29330,
         "level": 25,
-        "hp": 328,
-        "on": 12,
-        "net": 307.8,
+        "hp": 393,
+        "on": 20,
+        "net": 332.42400000000004,
         "boss": 0,
         "tokens": 4,
         "over": true,
@@ -185,18 +185,18 @@
     "result": {
       "seed": 1,
       "duration": 442.6,
-      "kills": 29173,
+      "kills": 29330,
       "level": 25,
       "weaponLv": 6,
       "cells": {
-        "dual": 9,
-        "single_tagged": 0,
+        "dual": 2,
+        "single_tagged": 2,
         "rumor": 8,
         "blank": 0
       },
-      "rumorsUsed": 8,
-      "names": 6,
-      "zheng": 51.7,
+      "rumorsUsed": 9,
+      "names": 5,
+      "zheng": 0,
       "tier": "single_source"
     },
     "debug": {
@@ -205,7 +205,7 @@
       "bossTokens": 4,
       "bossHpLeft": 0,
       "dpsActual": 7511.452474339189,
-      "dpsRequired": 7092.475576116354,
+      "dpsRequired": 6665.860503868756,
       "peakOnscreen": 180,
       "pulseSpawned": 345,
       "pulseClosed": 345,
@@ -230,15 +230,15 @@
         137.1,
         153.9,
         172.1,
-        193,
-        214.1,
+        191.6,
+        212.7,
         236.9,
-        263.1,
+        261.4,
         289.3,
-        319,
-        350.9,
-        384.7,
-        422.1
+        317.1,
+        348.8,
+        382.5,
+        419.9
       ]
     },
     "marks": [
@@ -257,15 +257,15 @@
       137.1,
       153.9,
       172.1,
-      193,
-      214.1,
+      191.6,
+      212.7,
       236.9,
-      263.1,
+      261.4,
       289.3,
-      319,
-      350.9,
-      384.7,
-      422.1
+      317.1,
+      348.8,
+      382.5,
+      419.9
     ]
   },
   "checks": [
@@ -291,7 +291,7 @@
     {
       "name": "B-03 八分钟能跑完（不崩不卡死）",
       "ok": true,
-      "detail": "t=442.6s  用时 8794ms"
+      "detail": "t=442.6s  用时 8664ms"
     },
     {
       "name": "B-09 7:00 漏刻登场",
@@ -306,7 +306,7 @@
     {
       "name": "B-06 八分钟杀量贴表（±15%）",
       "ok": true,
-      "detail": "29173 对 31897（8.5%）"
+      "detail": "29330 对 31897（8.0%）"
     },
     {
       "name": "B-03 伤害管线与配置误差 <1%（96 个采样点 ×3 乘区）",
@@ -321,12 +321,12 @@
     {
       "name": "B-12 半径封顶 340",
       "ok": true,
-      "detail": "终局半径 308"
+      "detail": "终局半径 332"
     },
     {
       "name": "B-06 同屏数不越 cap、后段压得满",
       "ok": true,
-      "detail": "峰值 180（cap 180），210~390s 段内峰 179，终局 443s / on 12"
+      "detail": "峰值 180（cap 180），210~390s 段内峰 179，终局 443s / on 20"
     },
     {
       "name": "B-08 攻速 3 倍不丢脉冲",
@@ -346,12 +346,12 @@
     {
       "name": "B-15 通关率 ≥55%（8 seed，自动巡航）",
       "ok": true,
-      "detail": "88%  1✓ 2✓ 3✓ 4✓ 5✓ 6✓ 7✗2 8✓"
+      "detail": "100%  1✓ 2✓ 3✓ 4✓ 5✓ 6✓ 7✓ 8✓"
     },
     {
       "name": "同 seed 同结果（可复现）",
       "ok": true,
-      "detail": "kills 29536 / 29536"
+      "detail": "kills 29357 / 29357"
     }
   ],
   "runs": [
@@ -359,7 +359,7 @@
       "seed": 1,
       "won": true,
       "reason": "boss",
-      "kills": 29173,
+      "kills": 29330,
       "t": 443,
       "tokens": 4
     },
@@ -367,23 +367,23 @@
       "seed": 2,
       "won": true,
       "reason": "boss",
-      "kills": 30325,
-      "t": 457,
+      "kills": 29988,
+      "t": 452,
       "tokens": 4
     },
     {
       "seed": 3,
       "won": true,
       "reason": "boss",
-      "kills": 30485,
-      "t": 457,
+      "kills": 29796,
+      "t": 443,
       "tokens": 4
     },
     {
       "seed": 4,
       "won": true,
       "reason": "boss",
-      "kills": 29105,
+      "kills": 29108,
       "t": 440,
       "tokens": 4
     },
@@ -391,32 +391,32 @@
       "seed": 5,
       "won": true,
       "reason": "boss",
-      "kills": 28908,
-      "t": 443,
+      "kills": 28965,
+      "t": 440,
       "tokens": 4
     },
     {
       "seed": 6,
       "won": true,
       "reason": "boss",
-      "kills": 29317,
-      "t": 440,
+      "kills": 30282,
+      "t": 459,
       "tokens": 4
     },
     {
       "seed": 7,
-      "won": false,
-      "reason": "lockedDown",
-      "kills": 30558,
-      "t": 465,
-      "tokens": 2
+      "won": true,
+      "reason": "boss",
+      "kills": 29477,
+      "t": 443,
+      "tokens": 4
     },
     {
       "seed": 8,
       "won": true,
       "reason": "boss",
-      "kills": 29402,
-      "t": 440,
+      "kills": 30730,
+      "t": 464,
       "tokens": 4
     }
   ]

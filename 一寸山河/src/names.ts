@@ -20,6 +20,7 @@ namespace L1 {
     namesDone = 0;
     docsDone = 0;
     timer = 80;
+    docTimer = 60;
     /** 场上最多同时 2 个，没抄完就不再刷新的，避免「满地文书没人捡」 */
     maxAlive = 2;
 
@@ -28,20 +29,36 @@ namespace L1 {
       this.namesDone = 0;
       this.docsDone = 0;
       this.timer = 80;
+      this.docTimer = 60;
+    }
+
+    /** 场上未抄完的卷宗数（副通道的占位判断） */
+    docInFlight(): number {
+      let n = 0;
+      for (let i = 0; i < this.nodes.length; i++) {
+        const nd = this.nodes[i];
+        if (nd.alive && !nd.done && nd.kind === "doc") n++;
+      }
+      return n;
     }
 
     total(): number { return this.namesDone + this.docsDone; }
 
-    spawn(ctx: NameCtx): void {
-      // 在场但没抄完的人名也算「已占名额」：否则 5 名已抄 + 2 张在人手里，
+    spawn(ctx: NameCtx, forceDoc = false): void {
+      // 在场但没抄完的也算「已占名额」：否则 5 名已抄 + 2 张在人手里，
       // 两张一起抄完就变成 7 名，L2 那边按 nodeId 去重会把第 7 条丢成「缺一名」
-      let inFlight = 0;
+      let inFlight = 0, docInFlight = 0;
       for (let i = 0; i < this.nodes.length; i++) {
         const n = this.nodes[i];
-        if (n.alive && !n.done && n.kind === "name") inFlight++;
+        if (!n.alive || n.done) continue;
+        if (n.kind === "name") inFlight++; else docInFlight++;
       }
-      const isName = this.namesDone + inFlight < 6;
-      const idx = isName ? this.namesDone + inFlight : this.docsDone;
+      const nameLeft = 6 - (this.namesDone + inFlight);
+      const docLeft = 6 - (this.docsDone + docInFlight);
+      // 人名走主通道（6 名抄完才算「记得最全」）；卷宗走副通道，别跟人名抢队头
+      const isName = !forceDoc && nameLeft > 0;
+      const idx = isName ? this.namesDone + inFlight : this.docsDone + docInFlight;
+      if (!isName && docLeft <= 0) return;
       let x = 0, y = 0;
       for (let attempt = 0; attempt < 8; attempt++) {
         x = ctx.rng.range(90, W - 90);
@@ -63,11 +80,24 @@ namespace L1 {
 
     /** @returns 玩家此刻是否在抄录（用于减速） */
     update(dt: number, ctx: NameCtx): boolean {
-      if (this.total() < 12 && ctx.t > 60) {
+      const first = ctx.cfg.names ? ctx.cfg.names.first_sec : 60;
+      const gap = ctx.cfg.names ? ctx.cfg.names.gap_sec : 30;
+      const docFirst = ctx.cfg.names ? ctx.cfg.names.doc_first_sec : 90;
+      const docGap = ctx.cfg.names ? ctx.cfg.names.doc_gap_sec : 45;
+      if (ctx.cfg.names) this.maxAlive = ctx.cfg.names.max_alive;
+      if (this.total() < 12 && ctx.t > first) {
         this.timer -= dt;
         if (this.timer <= 0 && this.aliveCount() < this.maxAlive) {
           this.spawn(ctx);
-          this.timer = 30;
+          this.timer = gap;
+        }
+      }
+      // 卷宗副通道：自己的节奏，不受人名队头阻塞——12 格里 6 格靠它
+      if (this.docsDone + this.docInFlight() < 6 && ctx.t > docFirst) {
+        this.docTimer -= dt;
+        if (this.docTimer <= 0 && this.aliveCount() < this.maxAlive + 1) {
+          this.spawn(ctx, true);
+          this.docTimer = docGap;
         }
       }
       let copying = false;
@@ -85,9 +115,14 @@ namespace L1 {
               this.namesDone += 1;
               if (ctx.onName) ctx.onName(nd.label);
             } else this.docsDone += 1;
-            // 一格从「未定」变「双源」：空白 −1、双源 +1。开局不预支单源分。
+            // 记账：人名 = 双源（档案 + 目击都对上了），卷宗 = 单源·档案（只有档案这一头）
+            // 这是配置 scoring.worked_example 的口径：6 双源 + 4 单源 + 1 传闻 + 1 阙如 = 63.75
             if (ctx.cells.blank > 0) {
-              ctx.cells.dual = Math.min(12, ctx.cells.dual + 1);
+              if (nd.kind === "name") {
+                ctx.cells.dual = Math.min(12, ctx.cells.dual + 1);
+              } else {
+                ctx.cells.single_tagged = Math.min(12, ctx.cells.single_tagged + 1);
+              }
               ctx.cells.blank -= 1;
             }
             ctx.fx.add("pickup", nd.x, nd.y, nd.kind === "name" ? 1 : 2);

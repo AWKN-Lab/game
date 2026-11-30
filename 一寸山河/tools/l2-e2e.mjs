@@ -21,29 +21,28 @@ vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(HERE, "..", "dist", "l1.js"), "utf8"), ctx);
 const L1 = ctx.L1;
 
-function play(seed, { pick = "weapon", docChase = 260 } = {}) {
-  const w = new L1.World(L1.CONFIG);
+function play(seed, { pick = "weapon", docChase = 260, gap = 0, alive = 0 } = {}) {
+  const w = new L1.World(makeCfg(gap, alive));
   w.reset(seed, "main");
   const pilot = new L1.AutoPilot();
   pilot.strategy = pick;
   pilot.docChase = docChase;
   const dt = 1 / 120;
   while (!w.over && w.t < 520) {
-    pilot.step(w, dt);
+    pilot.step(w, dt); // 牌由 pilot 的 autoPick 选，这里不要再补一手，否则会吃掉传闻卡
     w.update(dt);
-    if (w.cards) w.pickCard(0);
   }
   return w;
 }
 
-/** L1 计数 → 12 格裁断。格位摊法：传闻格先落（只落在有传闻的格），双源随后填，余下阙如 */
+/** L1 计数 → 12 格裁断。格位摊法：传闻格先落（只落在有传闻的格），双源次之，卷宗的单源随后，余下阙如 */
 function picksOf(cells, seeds = core.CELL_SEEDS) {
   const rumor = Math.min(cells.rumor, 12);
   const dual = Math.min(Math.max(0, cells.dual), 12 - rumor);
+  const single = Math.min(Math.max(0, cells.single_tagged), 12 - rumor - dual);
   const rumorSlots = seeds.filter((s) => !!s.rumor).map((s) => s.no);
   const picks = [];
-  let dualLeft = dual;
-  let rumorLeft = Math.min(rumor, rumorSlots.length);
+  let dualLeft = dual, singleLeft = single, rumorLeft = Math.min(rumor, rumorSlots.length);
   for (const s of seeds) {
     let pick = "blank";
     if (rumorLeft > 0 && rumorSlots.includes(s.no)) {
@@ -52,11 +51,16 @@ function picksOf(cells, seeds = core.CELL_SEEDS) {
     } else if (dualLeft > 0) {
       pick = "dual";
       dualLeft -= 1;
+    } else if (singleLeft > 0) {
+      pick = "archiveOnly"; // 卷宗只有档案这一头，落到单源·档案
+      singleLeft -= 1;
     }
     picks.push({ cellNo: s.no, eventId: null, pick });
   }
   return picks;
 }
+
+const RUMOR_SLOTS = core.CELL_SEEDS.filter((s) => !!s.rumor).length;
 
 const fails = [];
 function check(name, ok, detail) {
@@ -77,9 +81,17 @@ function archive(w) {
 }
 
 const cases = [
-  { label: "勤抄 · 不采传闻", seed: 1, pick: "avoidRumor", docChase: 2400 },
-  { label: "顺路抄 · 默认选牌", seed: 1, pick: "weapon", docChase: 260 },
+  { label: "满格局 · 颂且碎", seed: 2, pick: "avoidRumor", docChase: 500 },
+  { label: "兼顾局 · 碎漏刻", seed: 1, pick: "avoidRumor", docChase: 500 },
+  { label: "只打不抄 · 默认选牌", seed: 1, pick: "weapon", docChase: 260 },
 ];
+
+function makeCfg(gap, alive) {
+  const cfg = JSON.parse(JSON.stringify(L1.CONFIG));
+  if (gap) cfg.names.gap_sec = gap;
+  if (alive) cfg.names.max_alive = alive;
+  return cfg;
+}
 
 const out = {};
 for (const c of cases) {
@@ -99,7 +111,8 @@ for (const c of cases) {
   check(`${c.label}｜run_end 恰好一条`, ends === 1, `ends=${ends}`);
   check(`${c.label}｜bossDown 与通关一致`, result.bossDown === !!(w.won && w.reason === "boss"), `${result.bossDown} / won=${w.won}`);
   check(`${c.label}｜12 格不超编`, page.counts.filled + page.counts.blank === 12, `fill ${page.counts.filled} + blank ${page.counts.blank}`);
-  check(`${c.label}｜传闻按「弃两源」记账`, page.counts.dual === Math.max(0, Math.min(12 - page.counts.rumor, r.cells.dual)), `dual ${page.counts.dual}`);
+  check(`${c.label}｜L1 计数总和恒为 12`, r.cells.dual + r.cells.single_tagged + r.cells.rumor + r.cells.blank === 12, `${r.cells.dual}+${r.cells.single_tagged}+${r.cells.rumor}+${r.cells.blank}`);
+  check(`${c.label}｜传闻格不超过可采格`, page.counts.rumor === Math.min(r.cells.rumor, RUMOR_SLOTS), `L1 ${r.cells.rumor} / 可采 ${RUMOR_SLOTS} → 落格 ${page.counts.rumor}`);
 
   out[c.label] = {
     seed: c.seed, pick: c.pick, duration: Math.round(r.duration * 10) / 10, won: w.won, reason: w.reason ?? null,
@@ -108,6 +121,10 @@ for (const c of cases) {
     picks: a.picks, page, resultCells: result.cells,
   };
 }
+
+const full = out["满格局 · 颂且碎"];
+check("解耦｜抄满与打完可并存", full.won && full.page.tierLabel === "颂" && full.bossDown === true,
+  `won=${full.won} tier=${full.page.tierLabel} bossDown=${full.bossDown} 证=${full.page.score.value}`);
 
 const dir = path.join(HERE, "..", "Docs", "e2e");
 fs.mkdirSync(dir, { recursive: true });

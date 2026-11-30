@@ -14,9 +14,8 @@ function run(seed) {
   pilot.strategy = "weapon";
   const STEP = 1 / 120;
   while (!w.over) {
-    pilot.step(w, STEP);
+    pilot.step(w, STEP); // 牌由 pilot 自己选，别再补一手，否则会多吃一张（传闻卡就是这么被吃掉的）
     w.update(STEP);
-    if (w.cards) w.pickCard(0);
     if (w.t > 520) break;
   }
   return w;

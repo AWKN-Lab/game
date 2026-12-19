@@ -19,10 +19,12 @@
     var KEY = 'st_light_mode';
     var ROOT_CLASS = 'tt-light';
     var STYLE_ID = 'tt-light-style';
+    var pageMode = null;
     var lastBlockedBGM = null;
     var autoToastShown = false;
 
     function storedMode() {
+        if (pageMode !== null) return pageMode;
         try { return localStorage.getItem(KEY) || 'auto'; } catch (e) { return 'auto'; }
     }
 
@@ -57,7 +59,12 @@
 
     function set(mode) {
         if (['auto', 'on', 'off'].indexOf(mode) === -1) return enabled();
-        try { localStorage.setItem(KEY, mode); } catch (e) { /* 存储不可用时仅本次生效 */ }
+        try {
+            localStorage.setItem(KEY, mode);
+            pageMode = localStorage.getItem(KEY) === mode ? null : mode;
+        } catch (e) {
+            pageMode = mode;
+        }
         report('light_mode.changed', { mode: mode, source: 'user' });
         apply();
         if (!enabled() && lastBlockedBGM && global.AudioManager && typeof global.AudioManager.playBGM === 'function') {

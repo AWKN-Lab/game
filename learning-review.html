@@ -178,14 +178,34 @@
           ? '检测到剧情完成和结局记录，暂时没有完整测试分数。'
           : '当前没有足够数据。仍可生成一张“先完成什么”的规则复盘。';
     }
-    select.addEventListener('change', updatePreview); updatePreview();
+    var requestVersion = 0;
+    var pending = false;
+    var button = document.getElementById('generateButton');
+    var regenerate = document.getElementById('regenerate');
+    var status = document.getElementById('status');
+    function setPending(value) {
+      pending = value;
+      button.disabled = value;
+      regenerate.disabled = value;
+      if (value) button.innerHTML = '<span class="tt-loading"><span class="tt-spinner"></span>正在整理真实学习记录…</span>';
+      else button.textContent = '生成我的学习复盘';
+    }
+    select.addEventListener('change', function () {
+      requestVersion += 1;
+      setPending(false);
+      status.textContent = '';
+      document.getElementById('result').classList.remove('visible');
+      document.getElementById('emptyState').hidden = false;
+      updatePreview();
+    });
+    updatePreview();
 
     function fillList(element, values, fallback) {
       element.innerHTML = '';
       var list = values && values.length ? values : [fallback];
       list.forEach(function (value) { var li = document.createElement('li'); li.textContent = value; element.appendChild(li); });
     }
-    function render(review) {
+    function render(review, scriptId) {
       document.getElementById('emptyState').hidden = true;
       document.getElementById('result').classList.add('visible');
       document.getElementById('resultTitle').textContent = review.title;
@@ -199,18 +219,27 @@
         block.hidden = false;
         document.getElementById('nextScript').innerHTML = '<strong>' + review.nextScript.name + '</strong><br>' + review.nextScript.reason;
       } else block.hidden = true;
-      document.getElementById('replayLink').href = 'ai-mvp.html?play=' + select.value;
-      localStorage.setItem('tt_last_learning_review', JSON.stringify({ scriptId: select.value, result: review }));
+      document.getElementById('replayLink').href = 'ai-mvp.html?play=' + encodeURIComponent(scriptId);
+      localStorage.setItem('tt_last_learning_review', JSON.stringify({ scriptId: scriptId, result: review }));
     }
     async function generate() {
-      var button = document.getElementById('generateButton'); var status = document.getElementById('status');
-      button.disabled = true; button.innerHTML = '<span class="tt-loading"><span class="tt-spinner"></span>正在整理真实学习记录…</span>'; status.textContent = '';
-      try { render(await TTAI.generateLearningReview({ scriptId: select.value, learningData: context() })); }
-      catch (error) { status.textContent = error.message || '生成失败'; }
-      finally { button.disabled = false; button.textContent = '生成我的学习复盘'; }
+      if (pending) return;
+      var version = ++requestVersion;
+      var scriptId = select.value;
+      function isCurrent() { return version === requestVersion && scriptId === select.value; }
+      setPending(true);
+      status.textContent = '';
+      try {
+        var review = await TTAI.generateLearningReview({ scriptId: scriptId, learningData: TTLearning.getContext(scriptId) });
+        if (isCurrent()) render(review, scriptId);
+      } catch (error) {
+        if (isCurrent()) status.textContent = error.message || '生成失败';
+      } finally {
+        if (isCurrent()) setPending(false);
+      }
     }
-    document.getElementById('generateButton').addEventListener('click', generate);
-    document.getElementById('regenerate').addEventListener('click', generate);
+    button.addEventListener('click', generate);
+    regenerate.addEventListener('click', generate);
   })();
 </script>
 </body>

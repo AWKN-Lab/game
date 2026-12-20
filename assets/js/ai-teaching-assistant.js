@@ -38,10 +38,15 @@
       global.TTEvents?.track('lesson_plan.generated', { scriptId: input.scriptId, mode: result.mode || 'ai', durationMs: Math.round(performance.now() - started), success: true });
       return result;
     } catch (error) {
-      var fallback = await global.TTRules.generateLessonPlan(input);
-      fallback.fallbackReason = error.message || 'AI unavailable';
-      global.TTEvents?.track('lesson_plan.generated', { scriptId: input.scriptId, mode: 'rule', durationMs: Math.round(performance.now() - started), success: true });
-      return fallback;
+      try {
+        var fallback = await global.TTRules.generateLessonPlan(input);
+        fallback.fallbackReason = error.message || 'AI unavailable';
+        global.TTEvents?.track('lesson_plan.generated', { scriptId: input.scriptId, mode: 'rule', durationMs: Math.round(performance.now() - started), success: true });
+        return fallback;
+      } catch (localError) {
+        global.TTEvents?.track('lesson_plan.generated', { scriptId: input.scriptId, mode: 'rule', durationMs: Math.round(performance.now() - started), success: false });
+        throw localError;
+      }
     }
   }
 

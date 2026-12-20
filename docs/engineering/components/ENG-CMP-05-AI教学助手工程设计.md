@@ -97,6 +97,11 @@ idle
 - 本地偏好与末次导学卡是可选缓存。拒读、拒写、错误 JSON 或不在控件里的旧选项不阻断生成；缓存失败不宣称已经保存。
 - 隔离浏览器回放：`python tests/teacher-guide-input.browser.py teacher-guide.html --chromium /path/to/chromium`。使用合成接口响应，不触发线上模型。
 
+
+弱网回退：服务端不可用时，用本地两份教学 JSON 生成完整卡。配置读取失败、缺所选剧本或缺核心块时，显示可重试提示；不展示、保存或记录成功空卡。缓存只保留已读取且结构可用的配置；失败后同页重新取数。学生复盘仍可用已有错题生成通用复盘。未验证首次断网可用。
+
+复跑：`python tests/teacher-guide-network.browser.py . --chromium <chromium>`，390 / 1280 宽，真实页面与两份教学 JSON，API 用 503 测试替身。父提交 2/8，候选 8/8，既有输入状态回归 14/14。
+
 ## 3.4 复盘卡数据读取
 
 ```js

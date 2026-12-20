@@ -180,17 +180,31 @@
     });
     var requested = new URLSearchParams(location.search).get('script');
     if (requested && SCRIPT_REGISTRY[requested]) select.value = requested;
-    var saved = JSON.parse(localStorage.getItem('tt_teacher_preferences') || '{}');
-    if (!requested && saved.scriptId && SCRIPT_REGISTRY[saved.scriptId]) select.value = saved.scriptId;
-    if (saved.duration) document.getElementById('duration').value = saved.duration;
-    if (saved.studentLevel) document.getElementById('studentLevel').value = saved.studentLevel;
-    if (saved.usageMode) document.getElementById('usageMode').value = saved.usageMode;
+    var saved = {};
+    try {
+      var stored = JSON.parse(localStorage.getItem('tt_teacher_preferences') || '{}');
+      if (stored && typeof stored === 'object' && !Array.isArray(stored)) saved = stored;
+    } catch (_) { /* Preferences are optional; the lesson guide still works. */ }
+    function restoreChoice(field, value) {
+      var control = document.getElementById(field);
+      if (value != null && Array.prototype.some.call(control.options, function (option) { return option.value === String(value); })) {
+        control.value = String(value);
+      }
+    }
+    function persist(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); }
+      catch (_) { /* A storage error must not block generating or reading the current guide. */ }
+    }
+    if (!requested) restoreChoice('scriptId', saved.scriptId);
+    restoreChoice('duration', saved.duration);
+    restoreChoice('studentLevel', saved.studentLevel);
+    restoreChoice('usageMode', saved.usageMode);
 
     function fillList(element, values) {
       element.innerHTML = '';
       (values || []).forEach(function (value) { var li = document.createElement('li'); li.textContent = value; element.appendChild(li); });
     }
-    function render(plan) {
+    function render(plan, input) {
       document.getElementById('emptyState').hidden = true;
       var result = document.getElementById('result'); result.classList.add('visible');
       document.getElementById('resultTitle').textContent = plan.title;
@@ -205,8 +219,8 @@
       document.getElementById('summary').textContent = plan.summary;
       document.getElementById('homework').textContent = plan.homework;
       document.getElementById('tip').textContent = plan.teachingTip || '请结合班级实际做最后调整。';
-      document.getElementById('playLink').href = 'ai-mvp.html?play=' + select.value;
-      localStorage.setItem('tt_last_lesson_plan', JSON.stringify({ input: currentInput(), result: plan }));
+      document.getElementById('playLink').href = 'ai-mvp.html?play=' + encodeURIComponent(input.scriptId);
+      persist('tt_last_lesson_plan', { input: input, result: plan });
     }
     function currentInput() {
       return {
@@ -217,17 +231,52 @@
         usageMode: document.getElementById('usageMode').value
       };
     }
-    async function generate() {
-      var input = currentInput();
-      localStorage.setItem('tt_teacher_preferences', JSON.stringify(input));
-      var button = document.getElementById('generateButton'); var status = document.getElementById('formStatus');
-      button.disabled = true; button.innerHTML = '<span class="tt-loading"><span class="tt-spinner"></span>正在整理已有剧本…</span>'; status.textContent = '';
-      try { render(await TTAI.generateLessonPlan(input)); }
-      catch (error) { status.textContent = error.message || '生成失败'; }
-      finally { button.disabled = false; button.textContent = '生成导学卡'; }
+    var form = document.getElementById('guideForm');
+    var button = document.getElementById('generateButton');
+    var regenerate = document.getElementById('regenerate');
+    var status = document.getElementById('formStatus');
+    var requestVersion = 0, activeSignature = null, pending = false;
+    function setPending(value) {
+      pending = value;
+      button.disabled = value;
+      regenerate.disabled = value;
+      if (value) button.innerHTML = '<span class="tt-loading"><span class="tt-spinner"></span>正在整理已有剧本…</span>';
+      else button.textContent = '生成导学卡';
     }
-    document.getElementById('guideForm').addEventListener('submit', function (event) { event.preventDefault(); generate(); });
-    document.getElementById('regenerate').addEventListener('click', generate);
+    function checkInputChanged() {
+      if (activeSignature == null || activeSignature === JSON.stringify(currentInput())) return;
+      requestVersion += 1;
+      activeSignature = null;
+      setPending(false);
+      status.textContent = '课堂设置已改，重新生成导学卡。';
+      document.getElementById('result').classList.remove('visible');
+      document.getElementById('emptyState').hidden = false;
+    }
+    form.addEventListener('input', checkInputChanged);
+    form.addEventListener('change', checkInputChanged);
+
+    async function generate() {
+      checkInputChanged();
+      if (pending) return;
+      var input = currentInput();
+      var version = ++requestVersion;
+      var signature = JSON.stringify(input);
+      activeSignature = signature;
+      function isCurrent() { return version === requestVersion && signature === JSON.stringify(currentInput()); }
+      persist('tt_teacher_preferences', input);
+      setPending(true);
+      status.textContent = '';
+      try {
+        var result = await TTAI.generateLessonPlan(input);
+        if (isCurrent()) render(result, input);
+      } catch (error) {
+        if (isCurrent()) status.textContent = error.message || '生成失败';
+      } finally {
+        if (isCurrent()) setPending(false);
+      }
+    }
+    form.addEventListener('submit', function (event) { event.preventDefault(); generate(); });
+    regenerate.addEventListener('click', generate);
   })();
 </script>
 </body>

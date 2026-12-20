@@ -2,20 +2,32 @@
   'use strict';
 
   var cache = null;
+  var inFlight = null;
+
+  function teachingDataUnavailable() {
+    return new Error('本地教案数据暂不可用。恢复网络后，点「生成导学卡」重试。');
+  }
 
   async function loadConfig() {
     if (cache) return cache;
-    try {
-      var responses = await Promise.all([
+    if (!inFlight) {
+      inFlight = Promise.all([
         fetch('data/teaching_metadata.json').then(function (r) { if (!r.ok) throw new Error('metadata'); return r.json(); }),
         fetch('data/rule_templates.json').then(function (r) { if (!r.ok) throw new Error('rules'); return r.json(); })
-      ]);
-      cache = { metadata: responses[0], rules: responses[1] };
-      return cache;
-    } catch (error) {
-      cache = { metadata: { scripts: {} }, rules: { lessonPlan: { duration: {}, studentLevel: {} }, learningReview: {} } };
-      return cache;
+      ]).then(function (responses) {
+        var scripts = responses[0]?.scripts;
+        var plan = responses[1]?.lessonPlan;
+        if (!scripts || typeof scripts !== 'object' || Array.isArray(scripts) || !Object.keys(scripts).length ||
+            !plan?.duration || !plan?.studentLevel) throw teachingDataUnavailable();
+        cache = { metadata: responses[0], rules: responses[1] };
+        return cache;
+      }).catch(function () {
+        throw teachingDataUnavailable();
+      }).finally(function () {
+        inFlight = null;
+      });
     }
+    return inFlight;
   }
 
   function scriptFromRegistry(scriptId) {
@@ -45,7 +57,13 @@
   async function generateLessonPlan(input) {
     input = input || {};
     var config = await loadConfig();
-    var metadata = config.metadata.scripts?.[input.scriptId] || {};
+    var metadata = config.metadata.scripts?.[input.scriptId];
+    if (!metadata || !['acts', 'objectives', 'followupQuestions', 'boardOutline'].every(function (key) {
+      return Array.isArray(metadata[key]) && metadata[key].length > 0;
+    })) {
+      cache = null;
+      throw teachingDataUnavailable();
+    }
     var registry = scriptFromRegistry(input.scriptId);
     var duration = String(Number(input.duration) || 40);
     var durationRule = config.rules.lessonPlan?.duration?.[duration] || { actCount: duration === '15' ? 1 : 3, questionCount: 3, objectiveCount: 3 };
@@ -95,7 +113,9 @@
   async function generateLearningReview(input) {
     input = input || {};
     var context = input.learningData || input;
-    var config = await loadConfig();
+    var config;
+    try { config = await loadConfig(); }
+    catch (_) { config = { metadata: { scripts: {} }, rules: {} }; }
     var metadata = config.metadata.scripts?.[input.scriptId || context.scriptId] || {};
     var registry = scriptFromRegistry(input.scriptId || context.scriptId);
     var wrongAnswers = normalizeWrongAnswers(context.wrongAnswers);

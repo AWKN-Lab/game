@@ -37,9 +37,10 @@ def main():
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=args.chromium,args=["--no-sandbox"])
         for width in (390,1280):
-            for broken in (False,True):
+            for scenario in ("complete", "install-failed", "missing-data"):
+                broken = scenario != "complete"
                 with ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(root))) as srv:
-                    srv.fail_pack=broken
+                    srv.fail_pack=(scenario == "install-failed")
                     srv.disconnected=False
                     worker=threading.Thread(target=srv.serve_forever,daemon=True)
                     worker.start()
@@ -59,6 +60,12 @@ def main():
                     try:
                         # Verify external service/API data is not included and this scope does not erase another app's cache.
                         assert page.evaluate("caches.match('/api/fixture').then(result=>!result)")
+                        if scenario == "missing-data":
+                            assert page.evaluate("""async () => {
+                              const c=await caches.open('tt-sw-v2-teacher');
+                              return !!(await c.match('/teacher-guide.html')) &&
+                                await c.delete('/data/rule_templates.json');
+                            }""")
                         srv.disconnected=True
                         res=page.goto(url+"/teacher-guide.html?classroom=1",wait_until="domcontentloaded",timeout=8000)
                         if broken:
@@ -67,7 +74,7 @@ def main():
                             srv.disconnected=False
                             srv.fail_pack=False
                             page.goto(url+"/teacher-guide.html",wait_until="domcontentloaded",timeout=8000)
-                            page.wait_for_function("caches.open('tt-sw-v2-teacher').then(c=>c.match('/teacher-guide.html')).then(Boolean)")
+                            page.wait_for_function("caches.open('tt-sw-v2-teacher').then(c=>c.match('/data/rule_templates.json')).then(Boolean)")
                             srv.disconnected=True
                             res=page.goto(url+"/teacher-guide.html?classroom=2",wait_until="domcontentloaded",timeout=8000)
                         assert res.status==200
@@ -81,10 +88,10 @@ def main():
                         assert page.locator("#questions li").count()==3
                         assert page.locator("#board > div").count()==5
                         assert page.evaluate("caches.has('unrelated-cache')")
-                        print("PASS",width,"missing-pack" if broken else "installed-offline")
+                        print("PASS",width,scenario)
                     except Exception as e:
                         failures+=1
-                        print("FAIL",width,broken,(str(e).splitlines() or [type(e).__name__])[0])
+                        print("FAIL",width,scenario,(str(e).splitlines() or [type(e).__name__])[0])
                     finally:
                         ctx.close()
                         srv.shutdown()

@@ -24,10 +24,16 @@ var TEACHER_RESOURCES = [
 ].map(function (path) { return new URL(path, self.registration.scope).href; });
 
 var teacherPreparation = null;
+async function hasTeacherGuidePack(cache) {
+    var entries = await Promise.all([TEACHER_PAGE.href].concat(TEACHER_RESOURCES).map(function (url) {
+        return cache.match(url);
+    }));
+    return entries.every(function (response) { return response && response.ok; });
+}
 function prepareTeacherGuide() {
     if (teacherPreparation) return teacherPreparation;
     teacherPreparation = caches.open(TEACHER_CACHE).then(async function (cache) {
-        if (await cache.match(TEACHER_PAGE.href)) return;
+        if (await hasTeacherGuidePack(cache)) return;
         // addAll commits the guide and its rule data as a set, or leaves no partial set.
         return cache.addAll([TEACHER_PAGE.href].concat(TEACHER_RESOURCES).map(function (url) {
             return new Request(url, { cache: 'reload' });
@@ -44,7 +50,7 @@ async function teacherNetworkFirst(request, isGuidePage, online) {
     } catch (error) {
         var cache = await caches.open(TEACHER_CACHE);
         var cached = await cache.match(request, { ignoreSearch: isGuidePage });
-        if (cached) return cached;
+        if (cached && (!isGuidePage || await hasTeacherGuidePack(cache))) return cached;
         if (isGuidePage) return new Response('离线导学卡尚未准备好。请联网打开一次教师导学页，再试离线使用。', {
             status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
         });

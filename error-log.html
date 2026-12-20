@@ -77,9 +77,19 @@ button:active { transform: scale(0.9); }
   let currentFilter = 'all';
 
   function getSubjectLabel(subject) {
+    if (typeof subject !== 'string') return '综合';
     if (subject.includes('历史') || subject.includes('history')) return '历史';
     if (subject.includes('道法') || subject.includes('daofa')) return '道法';
     return subject || '综合';
+  }
+
+  function getSourceScript(subject) {
+    if (typeof subject !== 'string') return null;
+    // 引擎把实际剧本标题存为 subject；早期的通用学科标签无法定位来源。
+    const title = subject.trim().replace(/^时空剧场\s*[-－]\s*/, '');
+    const canonicalTitle = title === '工业革命' ? '蒸汽时代的光与影' : title;
+    return Object.values(window.SCRIPT_REGISTRY || {})
+      .find(script => script.name === canonicalTitle) || null;
   }
 
   function getSubjectColor(label) {
@@ -124,7 +134,7 @@ button:active { transform: scale(0.9); }
     clearEl.classList.remove('hidden');
 
     // Render in reverse chronological order
-    [...filtered].reverse().forEach((err, idx) => {
+    [...filtered].reverse().forEach(err => {
       const subjectLabel = getSubjectLabel(err.subject);
       const subjectColor = getSubjectColor(subjectLabel);
       const card = document.createElement('div');
@@ -146,41 +156,14 @@ button:active { transform: scale(0.9); }
           </div>
         </div>
         ${err.explanation ? `<div class="p-3 rounded-lg bg-[#121e40]/60 border border-[#444651]/20 mb-3"><p class="text-xs text-[#c5c5d3] leading-relaxed">${err.explanation}</p></div>` : ''}
-        <button class="redo-btn px-4 py-2 rounded-lg bg-[#264191]/30 border border-[#264191]/50 text-[#b6c4ff] text-xs font-label hover:bg-[#264191]/50 transition-colors">重做</button>
       `;
+      const source = getSourceScript(err.subject);
+      const link = document.createElement('a');
+      link.className = 'redo-btn inline-block px-4 py-2 rounded-lg bg-[#264191]/30 border border-[#264191]/50 text-[#b6c4ff] text-xs font-label hover:bg-[#264191]/50 transition-colors';
+      link.href = source ? 'script-detail.html?script=' + encodeURIComponent(source.id) : 'script-select.html';
+      link.textContent = source ? '打开来源剧本' : '选择剧本';
+      card.appendChild(link);
       listEl.appendChild(card);
-    });
-
-    // Bind redo buttons - 跳转到对应剧本游戏页面
-    var SUBJECT_SCRIPT_MAP = {
-      '法国': 'french_revolution', '大革命': 'french_revolution', '路易': 'french_revolution', '拿破仑': 'french_revolution', '巴士底': 'french_revolution',
-      '美国': 'american_revolution', '独立': 'american_revolution', '波士顿': 'american_revolution', '华盛顿': 'american_revolution',
-      '工业': 'industrial_revolution', '蒸汽': 'industrial_revolution', '纺织': 'industrial_revolution', '工厂': 'industrial_revolution',
-      '戊戌': 'wuxu_reform', '变法': 'wuxu_reform', '谭嗣同': 'wuxu_reform', '光绪': 'wuxu_reform',
-      '辛亥': 'xinhai_revolution', '革命': 'xinhai_revolution', '孙中山': 'xinhai_revolution', '武昌': 'xinhai_revolution', '民国': 'xinhai_revolution'
-    };
-    document.querySelectorAll('.redo-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        var card = this.closest('.error-card');
-        var subjectText = card ? card.querySelector('.text-\\[10px\\]') : null;
-        var subjectStr = subjectText ? subjectText.textContent : '';
-        // 从错题的 question 文本中匹配剧本
-        var questionEl = card ? card.querySelector('.font-headline') : null;
-        var questionStr = questionEl ? questionEl.textContent : '';
-        var matchText = subjectStr + ' ' + questionStr;
-        var targetScript = null;
-        for (var key in SUBJECT_SCRIPT_MAP) {
-          if (matchText.indexOf(key) !== -1) {
-            targetScript = SUBJECT_SCRIPT_MAP[key];
-            break;
-          }
-        }
-        if (targetScript && window.SCRIPT_REGISTRY && window.SCRIPT_REGISTRY[targetScript]) {
-          window.location.href = window.SCRIPT_REGISTRY[targetScript].file + '?id=' + targetScript;
-        } else {
-          window.location.href = 'script-select.html';
-        }
-      });
     });
   }
 

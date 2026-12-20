@@ -102,6 +102,11 @@ idle
 
 复跑：`python tests/teacher-guide-network.browser.py . --chromium <chromium>`，390 / 1280 宽，真实页面与两份教学 JSON，API 用 503 测试替身。父提交 2/8，候选 8/8，既有输入状态回归 14/14。
 
+
+离线导学包：时空剧场首页的 Service Worker 联网安装时准备导学页、静态脚本与两份公开教学数据；如果缺一项，离线访问明确显示未准备。下次联网打开导学页可补齐；已准备的浏览器在服务端断连后仍能打开本地规则版。离线不调用模型，不缓存 API、账号资料或课堂提交，字体、在线图片与剧本播放不纳入此承诺。无首次断网安装承诺。
+
+复跑：`python tests/teacher-guide-offline.browser.py . --chromium <chromium>`。实际首页注册、Service Worker、导学页与两份仓内 JSON，390 / 1280，测试服务器断连、缺规则与联网恢复。父提交 0/4，候选 4/4；未验证生产部署。
+
 ## 3.4 复盘卡数据读取
 
 ```js

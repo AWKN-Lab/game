@@ -8,11 +8,49 @@
  *  - 不缓存：/api/（数据必须实时）、audio/ 与 music/（体积过大，按剧本播放时由浏览器自行加载）、
  *    fonts/ 与在线字体（保持原有网络行为）。
  */
-var SW_VERSION = 'tt-sw-v1';
+var SW_VERSION = 'tt-sw-v2';
 var SHELL_CACHE = SW_VERSION + '-shell';
 var ASSET_CACHE = SW_VERSION + '-assets';
 var IMAGE_CACHE = SW_VERSION + '-images';
 var IMAGE_LIMIT = 80;
+var TEACHER_CACHE = SW_VERSION + '-teacher';
+var TEACHER_PAGE = new URL('teacher-guide.html', self.registration.scope);
+var TEACHER_RESOURCES = [
+    'script-registry.js', 'assets/css/mvp.css',
+    'assets/js/api-client.js', 'assets/js/identity-client.js',
+    'assets/js/event-client.js', 'assets/js/privacy-consent.js',
+    'assets/js/teaching-rules.js', 'assets/js/ai-teaching-assistant.js',
+    'data/teaching_metadata.json', 'data/rule_templates.json'
+].map(function (path) { return new URL(path, self.registration.scope).href; });
+
+var teacherPreparation = null;
+function prepareTeacherGuide() {
+    if (teacherPreparation) return teacherPreparation;
+    teacherPreparation = caches.open(TEACHER_CACHE).then(async function (cache) {
+        if (await cache.match(TEACHER_PAGE.href)) return;
+        // addAll commits the guide and its rule data as a set, or leaves no partial set.
+        return cache.addAll([TEACHER_PAGE.href].concat(TEACHER_RESOURCES).map(function (url) {
+            return new Request(url, { cache: 'reload' });
+        }));
+    }).catch(function (error) {
+        console.warn('[SW] 离线导学包未准备好：', error && error.message);
+    }).finally(function () { teacherPreparation = null; });
+    return teacherPreparation;
+}
+
+async function teacherNetworkFirst(request, isGuidePage, online) {
+    try {
+        return await online;
+    } catch (error) {
+        var cache = await caches.open(TEACHER_CACHE);
+        var cached = await cache.match(request, { ignoreSearch: isGuidePage });
+        if (cached) return cached;
+        if (isGuidePage) return new Response('离线导学卡尚未准备好。请联网打开一次教师导学页，再试离线使用。', {
+            status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+        throw error;
+    }
+}
 
 // 预缓存清单：核心页面外壳。dist/output.css 为构建产物，缺失时由运行时缓存兜底。
 var PRECACHE_URLS = [
@@ -37,7 +75,7 @@ self.addEventListener('install', function (event) {
                     console.warn('[SW] 预缓存跳过：', url, error && error.message);
                 });
             }));
-        }).then(function () {
+        }).then(prepareTeacherGuide).then(function () {
             return self.skipWaiting();
         })
     );
@@ -47,7 +85,7 @@ self.addEventListener('activate', function (event) {
     event.waitUntil(
         caches.keys().then(function (keys) {
             return Promise.all(keys.map(function (key) {
-                if (key.indexOf(SW_VERSION) !== 0) return caches.delete(key);
+                if (/^tt-sw-v\d+-(shell|assets|images|teacher)$/.test(key) && !key.startsWith(SW_VERSION + '-')) return caches.delete(key);
             }));
         }).then(function () {
             return self.clients.claim();
@@ -111,6 +149,18 @@ self.addEventListener('fetch', function (event) {
     var url = new URL(request.url);
     if (url.origin !== self.location.origin) return; // 在线字体等跨域请求不拦截
     if (isSkipped(url)) return;
+
+    var isGuidePage = request.mode === 'navigate' && url.pathname === TEACHER_PAGE.pathname;
+    var isGuideAsset = TEACHER_RESOURCES.includes(url.href) &&
+        request.referrer && new URL(request.referrer).pathname === TEACHER_PAGE.pathname;
+    if (isGuidePage || isGuideAsset) {
+        var online = fetch(request);
+        if (isGuidePage) event.waitUntil(online.then(function (response) {
+            if (response.ok) return prepareTeacherGuide();
+        }).catch(function () {}));
+        event.respondWith(teacherNetworkFirst(request, isGuidePage, online));
+        return;
+    }
 
     if (request.mode === 'navigate') {
         event.respondWith(networkFirst(request, SHELL_CACHE));

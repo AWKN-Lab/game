@@ -183,3 +183,27 @@ test('validateEventIdentity：quiz.answer correct 须布尔；quiz.complete scor
   assert.equal(validateEventIdentity('quiz.complete', { score: 8, total: 10, pct: 95 }), 'INVALID_QUIZ_FIELDS');
   assert.equal(validateEventIdentity('quiz.complete', { score: 8, total: 10 }), null, 'pct 缺省不校验一致性');
 });
+
+test('T10：同一次尝试跨内容版本时整次隔离，保留两个合法版本，不依赖到达顺序', () => {
+  const tick = '2026-12-01T10:00:00Z';
+  const clean = [
+    ev('b-start', 'script.start', { attemptId: UUID_B, contentVersion: '1', occurredAt: tick }),
+    ev('c-start', 'script.start', { attemptId: UUID_C, contentVersion: '2', occurredAt: tick }),
+    ev('c-end', 'script.ending', { attemptId: UUID_C, contentVersion: '2', occurredAt: tick })
+  ];
+  const mixed = [
+    ev('a-start', 'script.start', { attemptId: UUID_A, contentVersion: '1', occurredAt: tick }),
+    ev('a-act', 'script.act_enter', { attemptId: UUID_A, contentVersion: '1', occurredAt: tick, payload: { actId: 'act1' } }),
+    ev('a-answer', 'quiz.answer', { attemptId: UUID_A, contentVersion: '2', occurredAt: tick, payload: { questionId: 'q1', correct: true } }),
+    ev('a-end', 'script.ending', { attemptId: UUID_A, contentVersion: '2', occurredAt: tick }),
+    ev('a-quiz', 'quiz.complete', { attemptId: UUID_A, contentVersion: '2', occurredAt: tick })
+  ];
+  const expected = aggregateAttempts(clean);
+  assert.equal(expected.totals.validStarts, 2);
+  assert.equal(expected.totals.completed, 1);
+  assert.deepEqual(expected.byScript.map((x) => x.contentVersion).sort(), ['1', '2']);
+  expected.isolated.conflictAttempts = [UUID_A];
+  for (const conflictingRows of [mixed, [...mixed].reverse()]) {
+    assert.deepEqual(aggregateAttempts([...clean, ...conflictingRows]), expected);
+  }
+});

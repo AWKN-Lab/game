@@ -245,6 +245,21 @@ test('W05 attempt 聚合：新版身份字段入库不被清洗，/admin/analyti
   assert.equal(detail.autonomous, true, '3 次 player 探索达 N=3');
   assert.ok(attempt.isolated.legacyEvents >= 1, 'legacy 事件必须计数隔离，不进新版口径');
 
+  // T10：原始事件按实收保留；不同内容版本不得拼成一次合法开演和结局。
+  const mixedId = 'd5000000-0000-4000-8000-00000000000b';
+  const mixed = [
+    build('w05-mixed-start', 'script.start', { scriptId: 'french_revolution', attemptId: mixedId, contentVersion: '1' }),
+    build('w05-mixed-end', 'script.ending', { scriptId: 'french_revolution', attemptId: mixedId, contentVersion: '2' })
+  ];
+  const ingested = await jsonRequest('/api/v1/events/batch', { method: 'POST', body: JSON.stringify({ events: mixed }) });
+  assert.equal(ingested.response.status, 202);
+  assert.equal(ingested.body.accepted, 2);
+  const recheck = await jsonRequest('/api/v1/admin/analytics', { headers: { Cookie: cookie } });
+  assert.equal(recheck.response.status, 200);
+  assert.ok(recheck.body.attempt.isolated.conflictAttempts.includes(mixedId));
+  assert.deepEqual(recheck.body.attempt.totals, attempt.totals);
+  assert.deepEqual(recheck.body.attempt.byScript, attempt.byScript);
+
   const dashboard = await jsonRequest('/api/v1/admin/dashboard', { headers: { Cookie: cookie } });
   assert.ok(dashboard.body.counts.newAttemptsToday >= 1, '运营卡必须并列展示新版尝试数');
 

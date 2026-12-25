@@ -8,7 +8,7 @@
  *  - 身份分类：payload.attemptId（合法 UUID）与 payload.contentVersion（非空）均有效 → new；
  *    两字段全缺 → legacy；部分缺失或格式非法 → invalid（隔离计数，不进任何分子分母）。
  *  - 冲突隔离：同一 attemptId 出现多个归属身份（actor_id，缺省回落 session_id）或多个
- *    scriptId 时，该 attempt 整体隔离进 conflicts，不进任何统计。
+ *    scriptId / contentVersion 时，该 attempt 整体隔离进 conflicts，不进任何统计。
  *  - cohort 分母：有合法 script.start 的 attempt；孤立 script.ending / quiz.complete
  *    （无 start）记 unknown，不进分子也不进分母。
  *  - 去重：开始/故事完成/测验完成按 attempt+事件名去重；幕漏斗按 attempt+actId；
@@ -134,9 +134,9 @@ export function aggregateAttempts(rows, options = {}) {
     attempt.events.push(event);
   }
 
-  // 冲突隔离：同 attemptId 多归属身份或多剧本 → 整体剔除
+  // 冲突隔离：同 attemptId 多归属身份、多剧本或多内容版本 → 整体剔除
   for (const attempt of byAttempt.values()) {
-    if (attempt.actors.size > 1 || attempt.scriptIds.size > 1) {
+    if (attempt.actors.size > 1 || attempt.scriptIds.size > 1 || attempt.contentVersions.size > 1) {
       isolated.conflictAttempts.push(attempt.attemptId);
       byAttempt.delete(attempt.attemptId);
     }

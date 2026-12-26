@@ -51,15 +51,11 @@
   // 锁结构 {tabId, ts} 存于 st_lock_<scriptId>；新鲜度 TTL 内视为他签活跃
   // ---------------------------------------------------------------------------
   var LOCK_TTL_MS = 8000;
-  var _tabId = (function () {
-    var id = 'tab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-    try {
-      var saved = sessionStorage.getItem('st_tab_id');
-      if (saved) return saved;
-      sessionStorage.setItem('st_tab_id', id);
-    } catch (e) { /* sessionStorage 不可用时每次刷新换新 id，互斥退化为单页内生效 */ }
-    return id;
-  })();
+  // 标识只活在当前页面。复制标签或从同源页打开新窗口会复制 sessionStorage，
+  // 持久化这个标识会让两个页面都以为自己持锁。正常离开由引擎释放；异常关闭沿用 TTL。
+  var _tabId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+    ? 'tab_' + window.crypto.randomUUID()
+    : 'tab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2);
 
   function _readLock(scriptId) {
     return _get('lock_' + scriptId, null);

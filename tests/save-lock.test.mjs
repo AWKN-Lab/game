@@ -7,12 +7,13 @@ import assert from 'node:assert';
 
 const root = new URL('..', import.meta.url).pathname;
 
-function makeStore() {
-  const m = new Map();
+function makeStore(entries) {
+  const m = new Map(entries);
   return {
     getItem: (k) => (m.has(k) ? m.get(k) : null),
     setItem: (k, v) => m.set(k, String(v)),
     removeItem: (k) => m.delete(k),
+    clone: () => makeStore(m),
   };
 }
 
@@ -105,4 +106,73 @@ test('D2-6 自己持锁时保存不受守卫影响（单标签正常流）', () 
   }
   assert.strictEqual(ds.DataStore.loadProgress('script_f').dialogIndex, 3);
   assert.strictEqual(ds.DataStore._blockedSaves, undefined);
+});
+
+test('D2-7 复制标签页不能借用原页写锁；显式接管后旧页也不能覆盖', () => {
+  const storage = makeStore();
+  const sessionA = makeStore();
+  const a = makeDataStore({ localStorage: storage, sessionStorage: sessionA }).DataStore;
+  const script = 'wuxu_reform';
+  a.acquireScriptLock(script);
+  a.saveProgress({ scriptId: script, dialogIndex: 42 });
+
+  // A same-origin opener copies the sessionStorage snapshot, but localStorage remains shared.
+  const sessionB = sessionA.clone();
+  const b = makeDataStore({ localStorage: storage, sessionStorage: sessionB }).DataStore;
+  assert.strictEqual(b.acquireScriptLock(script).acquired, false, '复制页必须先显示接管提示');
+  assert.strictEqual(b.refreshScriptLock(script), false);
+  b.releaseScriptLock(script);
+  assert.strictEqual(a.holdsScriptLock(script), true);
+  b.saveProgress({ scriptId: script, dialogIndex: 1 });
+  assert.strictEqual(a.loadProgress(script).dialogIndex, 42);
+
+  assert.strictEqual(b.acquireScriptLock(script, { force: true }).takeover, true);
+  b.saveProgress({ scriptId: script, dialogIndex: 55 });
+  a.saveProgress({ scriptId: script, dialogIndex: 2 });
+  assert.strictEqual(b.loadProgress(script).dialogIndex, 55);
+  b.releaseScriptLock(script);
+  assert.strictEqual(a.acquireScriptLock(script).acquired, true);
+});
+
+test('D2-8 从同源页打开剧本：显示接管按钮，原页卸载不释放新页的锁', () => {
+  const storage = makeStore();
+  function page(sessionStorage) {
+    const listeners = new Map();
+    function element() {
+      return {
+        children: [], style: {},
+        appendChild(child) { child.parentNode = this; this.children.push(child); },
+        removeChild(child) { this.children.splice(this.children.indexOf(child), 1); },
+      };
+    }
+    const ds = makeDataStore({
+      localStorage: storage, sessionStorage, crypto: globalThis.crypto,
+      document: { readyState: 'loading', body: element(), createElement: element, addEventListener() {} },
+      setInterval: () => 1, clearInterval() {},
+      addEventListener(type, fn) { listeners.set(type, fn); },
+    });
+    vm.runInContext(fs.readFileSync(root + 'engine.js', 'utf8'), ds, { filename: 'engine.js' });
+    return { ds, unload: () => listeners.get('beforeunload')() };
+  }
+  const session = makeStore();
+  const a = page(session);
+  const id = a.ds.GAME_CONFIG.scriptId;
+  assert.strictEqual(a.ds.ensureScriptLock(), true);
+  a.ds.DataStore.saveProgress({ scriptId: id, dialogIndex: 42 });
+
+  const b = page(session.clone());
+  assert.strictEqual(b.ds.ensureScriptLock(), false);
+  const banner = b.ds.document.body.children[0];
+  assert.match(banner.textContent, /本页进度暂不保存/);
+  b.ds.DataStore.saveProgress({ scriptId: id, dialogIndex: 1 });
+  assert.strictEqual(a.ds.DataStore.loadProgress(id).dialogIndex, 42);
+
+  const take = banner.children.find((button) => button.textContent === '接管，在此页继续');
+  take.onclick();
+  assert.strictEqual(b.ds.DataStore.holdsScriptLock(id), true);
+  a.unload();
+  assert.strictEqual(b.ds.DataStore.holdsScriptLock(id), true);
+  b.unload();
+  const reopened = page(session.clone());
+  assert.strictEqual(reopened.ds.ensureScriptLock(), true);
 });
